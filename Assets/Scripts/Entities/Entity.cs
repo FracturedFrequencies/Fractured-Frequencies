@@ -75,14 +75,42 @@ public abstract class Entity : MonoBehaviour
             for (int j = 0; j < flashMaterials[i].Length; j++)
             {
                 flashOriginalColors[i][j] = flashMaterials[i][j].color;
-                flashMaterials[i][j].color = Color.white;
             }
         }
 
+        SetFlashColor(Color.red);
+        yield return new WaitForSeconds(flashDuration);
+
+        SetOriginalFlashColors();
+        yield return new WaitForSeconds(flashDuration);
+
+        SetFlashColor(Color.red);
         yield return new WaitForSeconds(flashDuration);
 
         RestoreFlashColors();
         flashCoroutine = null;
+    }
+
+    private void SetFlashColor(Color color)
+    {
+        for (int i = 0; i < flashMaterials.Length; i++)
+        {
+            for (int j = 0; j < flashMaterials[i].Length; j++)
+            {
+                flashMaterials[i][j].color = color;
+            }
+        }
+    }
+
+    private void SetOriginalFlashColors()
+    {
+        for (int i = 0; i < flashMaterials.Length; i++)
+        {
+            for (int j = 0; j < flashMaterials[i].Length; j++)
+            {
+                flashMaterials[i][j].color = flashOriginalColors[i][j];
+            }
+        }
     }
 
     private void RestoreFlashColors()
