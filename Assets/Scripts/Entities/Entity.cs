@@ -11,6 +11,8 @@ public abstract class Entity : MonoBehaviour
     private Coroutine flashCoroutine;
     private Material[][] flashMaterials;
     private Color[][] flashOriginalColors;
+    [SerializeField] private AudioClip soundDamage;
+    [SerializeField] private AudioClip soundDeath;
 
     public void TakeDamage(int damage, Vector3 origin, float knockbackMultiplier)
     {
@@ -35,6 +37,10 @@ public abstract class Entity : MonoBehaviour
         }
 
         StartFlash();
+
+        SoundManager.Instance.PlaySound(
+            soundDamage,
+            transform, 1f, 0.9f, 1.1f);
 
         // Death check
         if (Attributes.health <= 0)
@@ -155,6 +161,9 @@ public abstract class Entity : MonoBehaviour
 
     private void Die()
     {
+        SoundManager.Instance.PlaySound(
+            soundDeath,
+            transform, 1f, 0.9f, 1.1f);
         Debug.Log("Entity has died.");
         Destroy(gameObject);
     }

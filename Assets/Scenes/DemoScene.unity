@@ -1052,6 +1052,8 @@ MonoBehaviour:
   knockbackForce: 15
   knockbackDuration: 0.5
   flashDuration: 0.05
+  soundDamage: {fileID: 0}
+  soundDeath: {fileID: 0}
 --- !u!114 &357105279
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1085,6 +1087,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: f36e5e6c68844a7479a7e6f6f4b9417d, type: 3}
   - {fileID: 8300000, guid: 1cb422d25d4eff140b5b311d136c60a3, type: 3}
   - {fileID: 8300000, guid: 4e1f0f335dadc7240af57c703fb5c3aa, type: 3}
+  soundSliceHit: {fileID: 8300000, guid: 2b9cb381ed227014498774869713b2e3, type: 3}
   drawDebugHitbox: 1
 --- !u!136 &357105280
 CapsuleCollider:
