@@ -18,6 +18,8 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private GameObject slicePrefab;
     [SerializeField] private GameObject sliceParticlePrefab;
     [SerializeField] private GameObject bloodParticlePrefab;
+    [SerializeField] private AudioClip soundSlice;
+    [SerializeField] private AudioClip[] soundSliceRing;
     [SerializeField] private bool drawDebugHitbox = true;
     private int groundLayerMask;
     private float lastActionTime;
@@ -158,6 +160,13 @@ public class PlayerActions : MonoBehaviour
     private void SliceAttack()
     {
         lastSliceAttackTime = Time.time;
+
+        SoundManager.Instance.PlaySound(
+            soundSlice,
+            transform, 1f, 0.9f, 1.1f);
+        SoundManager.Instance.PlaySoundRandom(
+            soundSliceRing,
+            transform);
 
         int attackState = sliceAttackState;
         sliceAttackState = (sliceAttackState + 1) % 3;

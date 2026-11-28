@@ -1078,6 +1078,13 @@ MonoBehaviour:
   slicePrefab: {fileID: 695455278534670004, guid: fb07fc21cafd82a46813bc183a6fb5b5, type: 3}
   sliceParticlePrefab: {fileID: 856825040426027558, guid: 87692234b1a4ca847b0a598df1632584, type: 3}
   bloodParticlePrefab: {fileID: 2010693950554115341, guid: 3d4fb0919c8a1664caea5dc80659d81d, type: 3}
+  soundSlice: {fileID: 8300000, guid: 966063a54efcd5e48ab9d09775e3ded0, type: 3}
+  soundSliceRing:
+  - {fileID: 8300000, guid: d077c848ef6a3304c99965f7ae49246f, type: 3}
+  - {fileID: 8300000, guid: 60142db9b9e1937498bdf1083d1118a2, type: 3}
+  - {fileID: 8300000, guid: f36e5e6c68844a7479a7e6f6f4b9417d, type: 3}
+  - {fileID: 8300000, guid: 1cb422d25d4eff140b5b311d136c60a3, type: 3}
+  - {fileID: 8300000, guid: 4e1f0f335dadc7240af57c703fb5c3aa, type: 3}
   drawDebugHitbox: 1
 --- !u!136 &357105280
 CapsuleCollider:
@@ -2965,6 +2972,51 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1597813984}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1602450834
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1602450836}
+  - component: {fileID: 1602450835}
+  m_Layer: 0
+  m_Name: SoundManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1602450835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602450834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 464d961cecafb3e45a59e9da93c6c632, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundManager
+  soundObject: {fileID: 4801894245937509764, guid: 8acca52fa5a009f4fab0aaa4713054e4, type: 3}
+--- !u!4 &1602450836
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602450834}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1681516002
 GameObject:
   m_ObjectHideFlags: 0
@@ -3320,6 +3372,7 @@ MeshFilter:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 1602450836}
   - {fileID: 519906057}
   - {fileID: 16151826}
   - {fileID: 755030211}
