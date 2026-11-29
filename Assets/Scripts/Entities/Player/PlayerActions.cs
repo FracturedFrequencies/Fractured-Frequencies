@@ -5,10 +5,19 @@ using System.Collections.Generic;
 public class PlayerActions : MonoBehaviour
 {
     [Header("Abilities")]
-    [SerializeField] private GroundField groundField;
     [SerializeField] private Ability[] abilities = new Ability[4];
 
+    [Header("Ability Pattern Preview")]
+    [SerializeField] private GroundPattern patternPrefab;
+    [SerializeField] private Material patternMaterial;
+    [SerializeField] private float patternHeight = 0.1f;
+    [SerializeField] private Color patternColor = new Color(0f, 0f, 0f, 0.35f);
+
     private readonly List<bool> actionQueue = new List<bool>();
+    private GroundPattern previewPattern;
+    private Ability previewAbility;
+    private Ability invalidPreviewAbility;
+    private Material runtimePatternMaterial;
     [SerializeField] private float actionTimer = 0.5f;
     [SerializeField] private int sliceDamage = 25;
     [SerializeField] private float sliceLength = 5f;
@@ -34,14 +43,17 @@ public class PlayerActions : MonoBehaviour
     {
         groundLayerMask = LayerMask.GetMask("Ground");
 
-        if (groundField == null)
-        {
-            groundField = FindFirstObjectByType<GroundField>();
-        }
-
         if (groundLayerMask == 0)
         {
             Debug.LogError("PlayerActions requires a layer named 'Ground' for mouse detection.", this);
+        }
+    }
+
+    private void Start()
+    {
+        if (Camera.main != null)
+        {
+            Camera.main.depthTextureMode |= DepthTextureMode.Depth;
         }
     }
 
@@ -49,6 +61,7 @@ public class PlayerActions : MonoBehaviour
     {
         FaceMouse();
         ConsumeActions();
+        UpdateAbilityPreview();
 
         if (sliceAttackState != 0 && Time.time - lastSliceAttackTime >= sliceActionTimer)
         {
@@ -143,18 +156,138 @@ public class PlayerActions : MonoBehaviour
 
     private void ActivateAbility(int abilityNumber)
     {
-        if (groundField == null
-            || !groundField.TryGetHighlightedPattern(out GroundFieldPattern pattern))
+        Ability ability = GetAbility(abilityNumber);
+        if (!TryShowAbilityPattern(ability))
         {
-            Debug.LogWarning("Cannot activate an ability without a highlighted pattern.", this);
+            Debug.LogWarning("Cannot activate an ability without a ground pattern.", this);
             return;
         }
 
-        Ability ability = GetAbility(abilityNumber);
+        if (previewPattern == null)
+        {
+            Debug.LogWarning("Cannot activate an ability without a ground pattern.", this);
+            return;
+        }
+
         ability.Activate(
-            pattern.FunctionParameters,
-            pattern.GetEntitiesInside(),
-            pattern.Center);
+            previewPattern.GetEntitiesInside(),
+            previewPattern.Center);
+    }
+
+    private void UpdateAbilityPreview()
+    {
+        if (actionQueue.Count < 3 || abilityComboButtonReleased)
+        {
+            HideAbilityPreview();
+            return;
+        }
+
+        TryShowAbilityPattern(GetAbility(GetComboAbilityNumber()));
+    }
+
+    private bool TryShowAbilityPattern(Ability ability)
+    {
+        if (!TryGetMouseGroundPoint(out Vector3 mousePoint))
+        {
+            HideAbilityPreview();
+            return false;
+        }
+
+        if (invalidPreviewAbility == ability)
+        {
+            return false;
+        }
+
+        Quaternion patternRotation =
+            Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+
+        if (previewPattern == null || previewAbility != ability)
+        {
+            GroundPatternSettings settings = ability.GroundPattern;
+            if (settings.size <= 0f || settings.n < 0 || settings.m < 0)
+            {
+                Debug.LogError("Ability ground pattern settings are invalid.", ability);
+                HideAbilityPreview();
+                invalidPreviewAbility = ability;
+                return false;
+            }
+
+            if (previewPattern == null)
+            {
+                previewPattern = CreateAbilityPattern();
+            }
+
+            previewPattern.Initialize(
+                mousePoint,
+                settings.size,
+                patternHeight,
+                patternRotation,
+                patternColor,
+                settings.n,
+                settings.m,
+                settings.a,
+                settings.b,
+                settings.density,
+                settings.invertedDensity,
+                GetPatternMaterial());
+            previewAbility = ability;
+        }
+        else
+        {
+            previewPattern.SetPlacement(mousePoint, patternRotation, patternHeight);
+        }
+
+        return true;
+    }
+
+    private GroundPattern CreateAbilityPattern()
+    {
+        if (patternPrefab != null)
+        {
+            return Instantiate(patternPrefab);
+        }
+
+        GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        cube.name = "Ability Ground Pattern";
+        Destroy(cube.GetComponent<Collider>());
+        return cube.AddComponent<GroundPattern>();
+    }
+
+    private Material GetPatternMaterial()
+    {
+        if (patternMaterial != null)
+        {
+            return patternMaterial;
+        }
+
+        if (runtimePatternMaterial == null)
+        {
+            Shader shader = Shader.Find("Custom/GroundPattern");
+
+            if (shader == null)
+            {
+                Debug.LogError(
+                    "PlayerActions could not find the Custom/GroundPattern shader.",
+                    this);
+                return null;
+            }
+
+            runtimePatternMaterial = new Material(shader);
+        }
+
+        return runtimePatternMaterial;
+    }
+
+    private void HideAbilityPreview()
+    {
+        if (previewPattern != null)
+        {
+            Destroy(previewPattern.gameObject);
+        }
+
+        previewPattern = null;
+        previewAbility = null;
+        invalidPreviewAbility = null;
     }
 
     private Ability GetAbility(int abilityNumber)
@@ -178,9 +311,16 @@ public class PlayerActions : MonoBehaviour
 
     private void OnDestroy()
     {
+        HideAbilityPreview();
+
         if (defaultDamageAbility != null)
         {
             Destroy(defaultDamageAbility);
+        }
+
+        if (runtimePatternMaterial != null)
+        {
+            Destroy(runtimePatternMaterial);
         }
     }
 

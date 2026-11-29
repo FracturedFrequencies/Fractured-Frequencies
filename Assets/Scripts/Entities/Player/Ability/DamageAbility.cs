@@ -6,8 +6,27 @@ using UnityEngine;
     menuName = "Fractured Frequencies/Abilities/Damage")]
 public class DamageAbility : Ability
 {
+    [Header("Ground Pattern")]
+    [SerializeField]
+    private GroundPatternSettings groundPattern =
+        new GroundPatternSettings
+        {
+            size = 10f,
+            n = 1,
+            m = 7,
+            a = 1f,
+            b = 1f,
+            density = 0.5f,
+            invertedDensity = true
+        };
+
     [SerializeField] private int damage = 50;
     [SerializeField] private bool onlyAffectPlayer = false;
+
+    public override GroundPatternSettings GroundPattern
+    {
+        get { return groundPattern; }
+    }
 
     protected override bool ShouldAffectTarget(Entity target)
     {
@@ -16,7 +35,6 @@ public class DamageAbility : Ability
 
     protected override void ApplyToTarget(
         Entity target,
-        PatternFunctionParameters patternParameters,
         Vector3 areaOrigin)
     {
         target.TakeDamage(damage, areaOrigin, 0);

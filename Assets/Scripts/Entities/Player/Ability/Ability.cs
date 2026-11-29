@@ -3,8 +3,9 @@ using UnityEngine;
 
 public abstract class Ability : ScriptableObject
 {
+    public abstract GroundPatternSettings GroundPattern { get; }
+
     public void Activate(
-        PatternFunctionParameters patternParameters,
         IReadOnlyList<Entity> targets,
         Vector3 areaOrigin)
 
@@ -16,7 +17,7 @@ public abstract class Ability : ScriptableObject
                 continue;
             }
 
-            ApplyToTarget(target, patternParameters, areaOrigin);
+            ApplyToTarget(target, areaOrigin);
         }
     }
 
@@ -27,6 +28,5 @@ public abstract class Ability : ScriptableObject
 
     protected abstract void ApplyToTarget(
         Entity target,
-        PatternFunctionParameters patternParameters,
         Vector3 areaOrigin);
 }

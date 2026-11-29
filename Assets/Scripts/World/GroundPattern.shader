@@ -1,18 +1,14 @@
-Shader "Custom/GroundFieldPattern"
+Shader "Custom/GroundPattern"
 {
     Properties
     {
         _BaseColor ("Base Color", Color) = (0.0, 0.0, 0.0, 1.0)
-        _HighlightEnabled ("Highlight Enabled", Float) = 0
-        _HighlightStartTime ("Highlight Start Time", Float) = 0
-        _HighlightDirection ("Highlight Direction", Float) = 1
         _N ("n", Float) = 3
         _M ("m", Float) = 2
         _A ("A", Float) = 1
         _B ("B", Float) = 1
-        _RangeMin ("Range Min", Float) = -0.3
-        _RangeMax ("Range Max", Float) = 0.3
-        _NodeLineWidth ("Node Line Width", Range(0.001, 0.25)) = 0.03
+        _Density ("Density", Range(0, 1)) = 0.5
+        _InvertedDensity ("Inverted Density", Float) = 0
         _EdgeFadeWidth ("Edge Fade Width", Range(0.001, 0.5)) = 0.1
     }
 
@@ -27,7 +23,7 @@ Shader "Custom/GroundFieldPattern"
 
         Pass
         {
-            Name "GroundFieldPattern"
+            Name "GroundPattern"
             Tags { "LightMode" = "UniversalForward" }
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
@@ -41,16 +37,12 @@ Shader "Custom/GroundFieldPattern"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
-                float _HighlightEnabled;
-                float _HighlightStartTime;
-                float _HighlightDirection;
                 float _N;
                 float _M;
                 float _A;
                 float _B;
-                float _RangeMin;
-                float _RangeMax;
-                float _NodeLineWidth;
+                float _Density;
+                float _InvertedDensity;
                 float _EdgeFadeWidth;
             CBUFFER_END
 
@@ -86,22 +78,25 @@ Shader "Custom/GroundFieldPattern"
                     * cos(_N * pi * coordinates.y);
             }
 
-            float NodeMask(float functionValue)
+            bool IsInDensity(float value, float density, bool inverted)
             {
-                return 1.0 - smoothstep(
-                    _NodeLineWidth,
-                    _NodeLineWidth + 0.02,
-                    abs(functionValue));
-            }
-
-            bool IsInRange(float value, float rangeMin, float rangeMax)
-            {
-                if (rangeMin <= rangeMax)
+                if (density <= 0.0)
                 {
-                    return value >= rangeMin && value <= rangeMax;
+                    return false;
                 }
 
-                return value <= rangeMax || value >= rangeMin;
+                if (density >= 1.0)
+                {
+                    return true;
+                }
+
+                float threshold = inverted ? density : 1.0 - density;
+                if (inverted)
+                {
+                    return value >= -threshold && value <= threshold;
+                }
+
+                return value <= -threshold || value >= threshold;
             }
 
             half4 PatternColor(float edgeFade)
@@ -115,7 +110,6 @@ Shader "Custom/GroundFieldPattern"
 
                 float2 coordinates = saturate(input.positionOS.xz + 0.5);
                 float functionValue = Chladni(coordinates);
-                float nodeMask = NodeMask(functionValue);
                 float edgeDistance = min(
                     min(coordinates.x, 1.0 - coordinates.x),
                     min(coordinates.y, 1.0 - coordinates.y));
@@ -123,37 +117,12 @@ Shader "Custom/GroundFieldPattern"
                     0.0,
                     _EdgeFadeWidth,
                     edgeDistance);
+                bool isActiveArea = IsInDensity(
+                    functionValue,
+                    saturate(_Density),
+                    _InvertedDensity > 0.5);
 
-                if (_HighlightEnabled > 0.5)
-                {
-                    float elapsed = saturate(
-                        (_Time.y - _HighlightStartTime) / 0.3);
-                    float animationProgress = _HighlightDirection > 0.0
-                        ? elapsed
-                        : 1.0 - elapsed;
-                    float nodeRange = _NodeLineWidth + 0.02;
-                    float animatedRangeMin = lerp(
-                        -nodeRange,
-                        _RangeMin,
-                        animationProgress);
-                    float animatedRangeMax = lerp(
-                        nodeRange,
-                        _RangeMax,
-                        animationProgress);
-
-                    if (!(_HighlightDirection < 0.0
-                        && animationProgress <= 0.0))
-                    {
-                        bool isActiveArea = IsInRange(
-                            functionValue,
-                            animatedRangeMin,
-                            animatedRangeMax);
-                        clip(isActiveArea ? 1.0 : -1.0);
-                        return PatternColor(edgeFade);
-                    }
-                }
-
-                clip(nodeMask - 0.01);
+                clip(isActiveArea ? 1.0 : -1.0);
                 return PatternColor(edgeFade);
             }
             ENDHLSL
