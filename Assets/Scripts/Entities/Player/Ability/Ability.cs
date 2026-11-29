@@ -3,7 +3,15 @@ using UnityEngine;
 
 public abstract class Ability : ScriptableObject
 {
+    [SerializeField]
+    private Color patternColor = new Color(0f, 0f, 0f, 0.35f);
+
     public abstract GroundPatternSettings GroundPattern { get; }
+
+    public Color PatternColor
+    {
+        get { return patternColor; }
+    }
 
     public void Activate(
         IReadOnlyList<Entity> targets,

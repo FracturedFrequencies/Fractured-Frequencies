@@ -11,7 +11,6 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private GroundPattern patternPrefab;
     [SerializeField] private Material patternMaterial;
     [SerializeField] private float patternHeight = 0.1f;
-    [SerializeField] private Color patternColor = new Color(0f, 0f, 0f, 0.35f);
 
     private readonly List<bool> actionQueue = new List<bool>();
     private GroundPattern previewPattern;
@@ -33,7 +32,6 @@ public class PlayerActions : MonoBehaviour
     private int groundLayerMask;
     private float lastActionTime;
     private bool abilityComboButtonReleased;
-    private DamageAbility defaultDamageAbility;
     private int sliceAttackState;
     private bool isEverySecondAttack = false;
     private float lastSliceAttackTime = -Mathf.Infinity;
@@ -157,6 +155,14 @@ public class PlayerActions : MonoBehaviour
     private void ActivateAbility(int abilityNumber)
     {
         Ability ability = GetAbility(abilityNumber);
+        if (ability == null)
+        {
+            Debug.LogWarning(
+                "Ability slot " + abilityNumber + " has no ability assigned.",
+                this);
+            return;
+        }
+
         if (!TryShowAbilityPattern(ability))
         {
             Debug.LogWarning("Cannot activate an ability without a ground pattern.", this);
@@ -182,7 +188,14 @@ public class PlayerActions : MonoBehaviour
             return;
         }
 
-        TryShowAbilityPattern(GetAbility(GetComboAbilityNumber()));
+        Ability ability = GetAbility(GetComboAbilityNumber());
+        if (ability == null)
+        {
+            HideAbilityPreview();
+            return;
+        }
+
+        TryShowAbilityPattern(ability);
     }
 
     private bool TryShowAbilityPattern(Ability ability)
@@ -222,7 +235,7 @@ public class PlayerActions : MonoBehaviour
                 settings.size,
                 patternHeight,
                 patternRotation,
-                patternColor,
+                ability.PatternColor,
                 settings.n,
                 settings.m,
                 settings.a,
@@ -294,29 +307,20 @@ public class PlayerActions : MonoBehaviour
     {
         int abilityIndex = abilityNumber - 1;
 
-        if (abilityIndex >= 0
+        if (abilities != null
+            && abilityIndex >= 0
             && abilityIndex < abilities.Length
             && abilities[abilityIndex] != null)
         {
             return abilities[abilityIndex];
         }
 
-        if (defaultDamageAbility == null)
-        {
-            defaultDamageAbility = ScriptableObject.CreateInstance<DamageAbility>();
-        }
-
-        return defaultDamageAbility;
+        return null;
     }
 
     private void OnDestroy()
     {
         HideAbilityPreview();
-
-        if (defaultDamageAbility != null)
-        {
-            Destroy(defaultDamageAbility);
-        }
 
         if (runtimePatternMaterial != null)
         {

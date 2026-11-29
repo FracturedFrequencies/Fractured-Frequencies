@@ -466,7 +466,6 @@ MonoBehaviour:
   patternPrefab: {fileID: 0}
   patternMaterial: {fileID: 0}
   patternHeight: 0.1
-  patternColor: {r: 1, g: 1, b: 1, a: 0.35}
   actionTimer: 0.5
   sliceDamage: 25
   sliceLength: 5
