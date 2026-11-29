@@ -30,6 +30,11 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private AudioClip[] soundSliceRing;
     [SerializeField] private AudioClip soundSliceHit;
     [SerializeField] private bool drawDebugHitbox = true;
+
+
+    public event System.Action<float> SliceStarted;
+
+
     private int groundLayerMask;
     private float lastActionTime;
     private bool abilityComboButtonReleased;
@@ -335,10 +340,17 @@ public class PlayerActions : MonoBehaviour
             soundSliceRing,
             transform);
 
+
+
+
+
         GetSliceAttackSettings(
             out float tiltAngle,
             out float attackWidth,
-            out float widthMultiplier);
+            out float widthMultiplier);        
+        
+        SliceStarted?.Invoke(tiltAngle);
+        
         InstantiateSlice(tiltAngle, widthMultiplier);
         ApplySliceDamage(attackWidth);
     }
