@@ -179,7 +179,7 @@ GameObject:
   - component: {fileID: 46002373}
   - component: {fileID: 46002372}
   - component: {fileID: 46002371}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Pillar_1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -291,7 +291,7 @@ GameObject:
   - component: {fileID: 212690697}
   - component: {fileID: 212690696}
   - component: {fileID: 212690695}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Ground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -404,6 +404,8 @@ GameObject:
   - component: {fileID: 286062459}
   - component: {fileID: 286062462}
   - component: {fileID: 286062463}
+  - component: {fileID: 286062465}
+  - component: {fileID: 286062464}
   m_Layer: 0
   m_Name: MainCamera
   m_TagString: MainCamera
@@ -544,6 +546,30 @@ MonoBehaviour:
   target: {fileID: 357105272}
   smoothTime: 2
   offset: {x: 0, y: 0, z: 0}
+--- !u!114 &286062464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286062457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c54c74c55853d6e4e895d9679f8be551, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScreenShake
+--- !u!114 &286062465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286062457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc7ece475b4b2a14c8052db8a7a67bab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitPause
 --- !u!1 &302273175
 GameObject:
   m_ObjectHideFlags: 0
@@ -556,7 +582,7 @@ GameObject:
   - component: {fileID: 302273179}
   - component: {fileID: 302273178}
   - component: {fileID: 302273177}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Pillar_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -668,7 +694,7 @@ GameObject:
   - component: {fileID: 321643412}
   - component: {fileID: 321643411}
   - component: {fileID: 321643410}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Stair_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -777,9 +803,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 357105272}
+  - component: {fileID: 357105280}
   - component: {fileID: 357105275}
   - component: {fileID: 357105277}
   - component: {fileID: 357105276}
+  - component: {fileID: 357105279}
+  - component: {fileID: 357105278}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -843,7 +872,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   speed: 8
   speedSmoothing: 0.1
-  rotationSmoothing: 12
   jumpForce: 30
   gravityMultiplier: 10
   coyoteTime: 0.1
@@ -972,11 +1000,121 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 9caa3d8a-6b2f-4e8e-8bad-6ede561bd9be
     m_ActionName: UI/TrackedDeviceOrientation
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 357105279}
+        m_TargetAssemblyTypeName: PlayerActions, Assembly-CSharp
+        m_MethodName: OnLeftClick
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: 0daa6fe6-c68a-4460-84ec-aa6d172636cb
+    m_ActionName: 'Player/LeftClick[/Mouse/leftButton]'
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 357105279}
+        m_TargetAssemblyTypeName: PlayerActions, Assembly-CSharp
+        m_MethodName: OnRightClick
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: 8503c185-a893-4321-a528-76fcc306abc1
+    m_ActionName: 'Player/RightClick[/Mouse/rightButton]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
+--- !u!114 &357105278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 357105271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9e6302baba8ffe4ea2eb68a6b8967a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player
+  knockbackForce: 15
+  knockbackDuration: 0.5
+  flashDuration: 0.05
+  soundDamage: {fileID: 0}
+  soundDeath: {fileID: 0}
+--- !u!114 &357105279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 357105271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c698abb91ffb30b4892088cc68d2a631, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerActions
+  abilities:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  patternPrefab: {fileID: 0}
+  patternMaterial: {fileID: 0}
+  patternHeight: 0.1
+  patternColor: {r: 0, g: 0, b: 0, a: 0.35}
+  actionTimer: 0.2
+  sliceDamage: 25
+  sliceLength: 5
+  sliceWidth: 2
+  sliceHeight: 1.5
+  slicePrefab: {fileID: 695455278534670004, guid: fb07fc21cafd82a46813bc183a6fb5b5, type: 3}
+  sliceParticlePrefab: {fileID: 856825040426027558, guid: 87692234b1a4ca847b0a598df1632584, type: 3}
+  bloodParticlePrefab: {fileID: 2010693950554115341, guid: 3d4fb0919c8a1664caea5dc80659d81d, type: 3}
+  soundSlice: {fileID: 8300000, guid: 966063a54efcd5e48ab9d09775e3ded0, type: 3}
+  soundSliceRing:
+  - {fileID: 8300000, guid: d077c848ef6a3304c99965f7ae49246f, type: 3}
+  - {fileID: 8300000, guid: 60142db9b9e1937498bdf1083d1118a2, type: 3}
+  - {fileID: 8300000, guid: f36e5e6c68844a7479a7e6f6f4b9417d, type: 3}
+  - {fileID: 8300000, guid: 1cb422d25d4eff140b5b311d136c60a3, type: 3}
+  - {fileID: 8300000, guid: 4e1f0f335dadc7240af57c703fb5c3aa, type: 3}
+  soundSliceHit: {fileID: 8300000, guid: 2b9cb381ed227014498774869713b2e3, type: 3}
+  drawDebugHitbox: 1
+--- !u!136 &357105280
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 357105271}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &364016495
 GameObject:
   m_ObjectHideFlags: 0
@@ -1079,7 +1217,7 @@ GameObject:
   - component: {fileID: 432509658}
   - component: {fileID: 432509657}
   - component: {fileID: 432509656}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: RampTop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1191,7 +1329,7 @@ GameObject:
   - component: {fileID: 446541582}
   - component: {fileID: 446541581}
   - component: {fileID: 446541580}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Ramp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1291,6 +1429,53 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 446541578}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &458550169
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 458550171}
+  - component: {fileID: 458550170}
+  m_Layer: 0
+  m_Name: EnemySpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &458550170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 458550169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f0281f06158ffd42925bb7cc037e9d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
+  enemyPrefab: {fileID: 740874983058582889, guid: d0ed3dc23307fd548b4ebd8f548b9e42, type: 3}
+  spawnInterval: 3
+  spawnAreaSize: {x: 30, y: 0, z: 30}
+--- !u!4 &458550171
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 458550169}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 10, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &519906055
 GameObject:
   m_ObjectHideFlags: 0
@@ -1430,7 +1615,7 @@ GameObject:
   - component: {fileID: 681934727}
   - component: {fileID: 681934726}
   - component: {fileID: 681934725}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Platform_7m
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1542,7 +1727,7 @@ GameObject:
   - component: {fileID: 694676875}
   - component: {fileID: 694676874}
   - component: {fileID: 694676873}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Platform_1_5m
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1654,7 +1839,7 @@ GameObject:
   - component: {fileID: 723057679}
   - component: {fileID: 723057678}
   - component: {fileID: 723057677}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Pillar_2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1812,7 +1997,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 980765595}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Level
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1865,7 +2050,7 @@ GameObject:
   - component: {fileID: 1087777776}
   - component: {fileID: 1087777775}
   - component: {fileID: 1087777774}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Stair_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1977,7 +2162,7 @@ GameObject:
   - component: {fileID: 1095601731}
   - component: {fileID: 1095601730}
   - component: {fileID: 1095601729}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Stair_5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2089,7 +2274,7 @@ GameObject:
   - component: {fileID: 1144071740}
   - component: {fileID: 1144071739}
   - component: {fileID: 1144071738}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Platform_3m
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2201,7 +2386,7 @@ GameObject:
   - component: {fileID: 1182439172}
   - component: {fileID: 1182439171}
   - component: {fileID: 1182439170}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Stair_2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2403,7 +2588,7 @@ GameObject:
   - component: {fileID: 1335235473}
   - component: {fileID: 1335235472}
   - component: {fileID: 1335235471}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cylinder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2517,7 +2702,7 @@ GameObject:
   - component: {fileID: 1464879755}
   - component: {fileID: 1464879754}
   - component: {fileID: 1464879753}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: StairTop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2629,7 +2814,7 @@ GameObject:
   - component: {fileID: 1597813988}
   - component: {fileID: 1597813987}
   - component: {fileID: 1597813986}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Pillar_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2729,6 +2914,51 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1597813984}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1602450834
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1602450836}
+  - component: {fileID: 1602450835}
+  m_Layer: 0
+  m_Name: SoundManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1602450835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602450834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 464d961cecafb3e45a59e9da93c6c632, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundManager
+  soundObject: {fileID: 4801894245937509764, guid: 8acca52fa5a009f4fab0aaa4713054e4, type: 3}
+--- !u!4 &1602450836
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602450834}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1681516002
 GameObject:
   m_ObjectHideFlags: 0
@@ -2741,7 +2971,7 @@ GameObject:
   - component: {fileID: 1681516006}
   - component: {fileID: 1681516005}
   - component: {fileID: 1681516004}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Stair_4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2852,7 +3082,7 @@ GameObject:
   - component: {fileID: 1746930496}
   - component: {fileID: 1746930495}
   - component: {fileID: 1746930494}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: PointLight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2980,7 +3210,7 @@ GameObject:
   - component: {fileID: 1810617738}
   - component: {fileID: 1810617737}
   - component: {fileID: 1810617736}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Stair_1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3084,8 +3314,10 @@ MeshFilter:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 1602450836}
   - {fileID: 519906057}
   - {fileID: 16151826}
   - {fileID: 755030211}
   - {fileID: 357105272}
   - {fileID: 980765595}
+  - {fileID: 458550171}
