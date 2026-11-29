@@ -40,9 +40,9 @@ Shader "Custom/KuwaharaURP"
             //          direction changes along edges).
             // RINGS:   samples along each direction (raise for smoother large radii).
             // ANGLES:  directions inside each wedge (raise for less grain).
-            #define SECTORS 4
-            #define RINGS 4
-            #define ANGLES 1
+            #define SECTORS 8
+            #define RINGS 6
+            #define ANGLES 4
 
             static const float SHARPNESS = 1.0;
             static const float SECTOR_ANGLE = 6.28318530718 / (float)SECTORS;
