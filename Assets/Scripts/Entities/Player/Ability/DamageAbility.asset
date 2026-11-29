@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d2a7f1c5b8e4a6f93c0d7e1b5f2a864, type: 3}
   m_Name: DamageAbility
   m_EditorClassIdentifier: Assembly-CSharp::DamageAbility
-  patternColor: {r: 0, g: 0, b: 1, a: 0.35}
+  patternColor: {r: 0, g: 1, b: 0, a: 0.35}
   groundPattern:
     size: 10
     n: 1
     m: 7
     a: 1
     b: 1
-    density: 0.5
+    density: 0.3
     invertedDensity: 1
   damage: 50
   onlyAffectPlayer: 0

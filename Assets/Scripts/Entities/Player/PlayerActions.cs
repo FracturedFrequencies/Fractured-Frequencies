@@ -8,15 +8,20 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private Ability[] abilities = new Ability[4];
 
     [Header("Ability Pattern Preview")]
-    [SerializeField] private GroundPattern patternPrefab;
-    [SerializeField] private Material patternMaterial;
-    [SerializeField] private float patternHeight = 0.1f;
+    [SerializeField] private float patternHeight = 0.01f;
+    [SerializeField] private GameObject patternIndicatorPrefab;
 
     private readonly List<bool> actionQueue = new List<bool>();
     private GroundPattern previewPattern;
     private Ability previewAbility;
     private Ability invalidPreviewAbility;
     private Material runtimePatternMaterial;
+    private readonly Dictionary<Entity, GameObject> patternIndicators =
+        new Dictionary<Entity, GameObject>();
+    private readonly HashSet<Entity> entitiesInsidePattern = new HashSet<Entity>();
+    private readonly List<Entity> entitiesToRemove = new List<Entity>();
+    private Color indicatorPatternColor;
+    private bool hasIndicatorPatternColor;
     [SerializeField] private float actionTimer = 0.5f;
     [SerializeField] private int sliceDamage = 25;
     [SerializeField] private float sliceLength = 5f;
@@ -44,6 +49,11 @@ public class PlayerActions : MonoBehaviour
         if (groundLayerMask == 0)
         {
             Debug.LogError("PlayerActions requires a layer named 'Ground' for mouse detection.", this);
+        }
+
+        if (patternIndicatorPrefab == null)
+        {
+            Debug.LogError("PlayerActions requires a pattern indicator prefab.", this);
         }
     }
 
@@ -250,16 +260,12 @@ public class PlayerActions : MonoBehaviour
             previewPattern.SetPlacement(mousePoint, patternRotation, patternHeight);
         }
 
+        UpdatePatternIndicators();
         return true;
     }
 
     private GroundPattern CreateAbilityPattern()
     {
-        if (patternPrefab != null)
-        {
-            return Instantiate(patternPrefab);
-        }
-
         GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
         cube.name = "Ability Ground Pattern";
         Destroy(cube.GetComponent<Collider>());
@@ -268,11 +274,6 @@ public class PlayerActions : MonoBehaviour
 
     private Material GetPatternMaterial()
     {
-        if (patternMaterial != null)
-        {
-            return patternMaterial;
-        }
-
         if (runtimePatternMaterial == null)
         {
             Shader shader = Shader.Find("Custom/GroundPattern");
@@ -293,6 +294,8 @@ public class PlayerActions : MonoBehaviour
 
     private void HideAbilityPreview()
     {
+        ClearPatternIndicators();
+
         if (previewPattern != null)
         {
             Destroy(previewPattern.gameObject);
@@ -301,6 +304,149 @@ public class PlayerActions : MonoBehaviour
         previewPattern = null;
         previewAbility = null;
         invalidPreviewAbility = null;
+    }
+
+    private void UpdatePatternIndicators()
+    {
+        if (previewPattern == null || previewAbility == null)
+        {
+            ClearPatternIndicators();
+            return;
+        }
+
+        if (patternIndicatorPrefab == null)
+        {
+            ClearPatternIndicators();
+            return;
+        }
+
+        Color patternColor = previewAbility.PatternColor;
+        if (!hasIndicatorPatternColor || !indicatorPatternColor.Equals(patternColor))
+        {
+            foreach (GameObject indicator in patternIndicators.Values)
+            {
+                if (indicator != null)
+                {
+                    ApplyPatternIndicatorColor(indicator, patternColor);
+                }
+            }
+
+            indicatorPatternColor = patternColor;
+            hasIndicatorPatternColor = true;
+        }
+
+        entitiesInsidePattern.Clear();
+        List<Entity> entities = previewPattern.GetEntitiesInside();
+
+        foreach (Entity entity in entities)
+        {
+            if (entity == null || !previewAbility.CanAffectTarget(entity))
+            {
+                continue;
+            }
+
+            entitiesInsidePattern.Add(entity);
+            if (!patternIndicators.TryGetValue(entity, out GameObject indicator)
+                || indicator == null)
+            {
+                indicator = Instantiate(patternIndicatorPrefab, entity.transform);
+                patternIndicators[entity] = indicator;
+                ApplyPatternIndicatorColor(indicator, patternColor);
+            }
+        }
+
+        entitiesToRemove.Clear();
+        foreach (KeyValuePair<Entity, GameObject> indicator in patternIndicators)
+        {
+            if (indicator.Key == null
+                || !entitiesInsidePattern.Contains(indicator.Key))
+            {
+                entitiesToRemove.Add(indicator.Key);
+            }
+        }
+
+        foreach (Entity entity in entitiesToRemove)
+        {
+            GameObject indicator = patternIndicators[entity];
+            if (indicator != null)
+            {
+                Destroy(indicator);
+            }
+
+            patternIndicators.Remove(entity);
+        }
+    }
+
+    private void ApplyPatternIndicatorColor(GameObject indicator, Color patternColor)
+    {
+        ParticleSystem particleSystem = indicator.GetComponent<ParticleSystem>();
+        if (particleSystem == null)
+        {
+            Debug.LogError(
+                "The pattern indicator prefab must contain a ParticleSystem.",
+                indicator);
+            return;
+        }
+
+        ParticleSystem.ColorOverLifetimeModule colorModule =
+            particleSystem.colorOverLifetime;
+        if (!colorModule.enabled)
+        {
+            Debug.LogError(
+                "The pattern indicator ParticleSystem must enable Color over Lifetime.",
+                particleSystem);
+            return;
+        }
+
+        ParticleSystem.MinMaxGradient original = colorModule.color;
+        if (original.mode != ParticleSystemGradientMode.Gradient
+            || original.gradient == null)
+        {
+            Debug.LogError(
+                "The pattern indicator Color over Lifetime must use a gradient.",
+                particleSystem);
+            return;
+        }
+
+        Gradient sourceGradient = original.gradient;
+        Gradient gradient = new Gradient();
+        GradientColorKey[] colorKeys = sourceGradient.colorKeys;
+        Color opaquePatternColor = new Color(
+            patternColor.r,
+            patternColor.g,
+            patternColor.b,
+            1f);
+
+        for (int i = 0; i < colorKeys.Length; i++)
+        {
+            Color stopColor = colorKeys[i].color;
+            bool isWhite = Mathf.Approximately(stopColor.r, 1f)
+                && Mathf.Approximately(stopColor.g, 1f)
+                && Mathf.Approximately(stopColor.b, 1f);
+            colorKeys[i].color = isWhite
+                ? Color.white
+                : opaquePatternColor;
+        }
+
+        gradient.SetKeys(colorKeys, sourceGradient.alphaKeys);
+        gradient.mode = sourceGradient.mode;
+        colorModule.color = new ParticleSystem.MinMaxGradient(gradient);
+    }
+
+    private void ClearPatternIndicators()
+    {
+        foreach (GameObject indicator in patternIndicators.Values)
+        {
+            if (indicator != null)
+            {
+                Destroy(indicator);
+            }
+        }
+
+        patternIndicators.Clear();
+        entitiesInsidePattern.Clear();
+        entitiesToRemove.Clear();
+        hasIndicatorPatternColor = false;
     }
 
     private Ability GetAbility(int abilityNumber)
@@ -326,6 +472,11 @@ public class PlayerActions : MonoBehaviour
         {
             Destroy(runtimePatternMaterial);
         }
+    }
+
+    private void OnDisable()
+    {
+        HideAbilityPreview();
     }
 
     private void SliceAttack()

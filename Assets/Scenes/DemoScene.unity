@@ -2867,9 +2867,29 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8300000, guid: 966063a54efcd5e48ab9d09775e3ded0, type: 3}
     - target: {fileID: 7217163850929255988, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
+      propertyPath: slicePrefab
+      value: 
+      objectReference: {fileID: 695455278534670004, guid: fb07fc21cafd82a46813bc183a6fb5b5, type: 3}
+    - target: {fileID: 7217163850929255988, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
+      propertyPath: patternHeight
+      value: 0.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 7217163850929255988, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
       propertyPath: soundSliceHit
       value: 
       objectReference: {fileID: 8300000, guid: 2b9cb381ed227014498774869713b2e3, type: 3}
+    - target: {fileID: 7217163850929255988, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
+      propertyPath: bloodParticlePrefab
+      value: 
+      objectReference: {fileID: 2010693950554115341, guid: 3d4fb0919c8a1664caea5dc80659d81d, type: 3}
+    - target: {fileID: 7217163850929255988, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
+      propertyPath: sliceParticlePrefab
+      value: 
+      objectReference: {fileID: 856825040426027558, guid: 87692234b1a4ca847b0a598df1632584, type: 3}
+    - target: {fileID: 7217163850929255988, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
+      propertyPath: patternIndicatorPrefab
+      value: 
+      objectReference: {fileID: 923461182028793110, guid: 2d7aa4bc54819a04fa9ce8d3b81d54ff, type: 3}
     - target: {fileID: 7217163850929255988, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
       propertyPath: 'abilities.Array.data[0]'
       value: 

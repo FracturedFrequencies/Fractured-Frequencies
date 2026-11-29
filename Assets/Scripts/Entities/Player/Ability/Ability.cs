@@ -20,13 +20,18 @@ public abstract class Ability : ScriptableObject
     {
         foreach (Entity target in targets)
         {
-            if (target == null || !ShouldAffectTarget(target))
+            if (!CanAffectTarget(target))
             {
                 continue;
             }
 
             ApplyToTarget(target, areaOrigin);
         }
+    }
+
+    public bool CanAffectTarget(Entity target)
+    {
+        return target != null && ShouldAffectTarget(target);
     }
 
     protected virtual bool ShouldAffectTarget(Entity target)
