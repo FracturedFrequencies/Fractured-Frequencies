@@ -105,7 +105,7 @@ Material:
     - _Parallax: 0.005
     - _PolyEta: 1
     - _QueueOffset: 0
-    - _Radius: 12
+    - _Radius: 6
     - _ReceiveShadows: 1
     - _ReferenceHeight: 1080
     - _Saturation: 1.5

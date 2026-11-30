@@ -463,10 +463,8 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  patternPrefab: {fileID: 0}
-  patternMaterial: {fileID: 0}
   patternHeight: 0.1
-  patternColor: {r: 1, g: 1, b: 1, a: 0.35}
+  patternIndicatorPrefab: {fileID: 923461182028793110, guid: 2d7aa4bc54819a04fa9ce8d3b81d54ff, type: 3}
   actionTimer: 0.5
   sliceDamage: 25
   sliceLength: 5

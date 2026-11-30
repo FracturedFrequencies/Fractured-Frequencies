@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class GroundPattern : MonoBehaviour
 {
+    private const float FootprintSampleSpacing = 0.1f;
+
     private Vector3 center;
     private Quaternion rotation;
     private float size;
@@ -12,6 +14,8 @@ public class GroundPattern : MonoBehaviour
     private float b;
     private float density;
     private bool invertedDensity;
+    private readonly HashSet<Entity> entitiesWarnedAboutMissingColliders =
+        new HashSet<Entity>();
 
     public Vector3 Center
     {
@@ -110,13 +114,82 @@ public class GroundPattern : MonoBehaviour
 
         foreach (Entity entity in entities)
         {
-            if (IsInsidePatternArea(entity.transform.position))
+            if (IsEntityInsidePatternArea(entity))
             {
                 entitiesInside.Add(entity);
             }
         }
 
         return entitiesInside;
+    }
+
+    private bool IsEntityInsidePatternArea(Entity entity)
+    {
+        Collider[] colliders = entity.GetComponentsInChildren<Collider>();
+        bool hasBodyCollider = false;
+
+        foreach (Collider collider in colliders)
+        {
+            if (collider == null || !collider.enabled || collider.isTrigger)
+            {
+                continue;
+            }
+
+            hasBodyCollider = true;
+            if (IsColliderFootprintInsidePatternArea(collider))
+            {
+                return true;
+            }
+        }
+
+        if (!hasBodyCollider && entitiesWarnedAboutMissingColliders.Add(entity))
+        {
+            Debug.LogWarning(
+                "Ground pattern cannot test entity overlap because it has no enabled non-trigger collider.",
+                entity);
+        }
+
+        return false;
+    }
+
+    private bool IsColliderFootprintInsidePatternArea(Collider collider)
+    {
+        Bounds bounds = collider.bounds;
+        int xSteps = Mathf.Max(
+            1,
+            Mathf.CeilToInt(bounds.size.x / FootprintSampleSpacing));
+        int zSteps = Mathf.Max(
+            1,
+            Mathf.CeilToInt(bounds.size.z / FootprintSampleSpacing));
+
+        for (int xIndex = 0; xIndex <= xSteps; xIndex++)
+        {
+            float x = Mathf.Lerp(
+                bounds.min.x,
+                bounds.max.x,
+                (float)xIndex / xSteps);
+
+            for (int zIndex = 0; zIndex <= zSteps; zIndex++)
+            {
+                float z = Mathf.Lerp(
+                    bounds.min.z,
+                    bounds.max.z,
+                    (float)zIndex / zSteps);
+                Vector3 samplePoint = new Vector3(x, bounds.center.y, z);
+
+                if (collider.ClosestPoint(samplePoint) != samplePoint)
+                {
+                    continue;
+                }
+
+                if (IsInsidePatternArea(samplePoint))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static bool IsInDensity(float value, float density, bool inverted)
