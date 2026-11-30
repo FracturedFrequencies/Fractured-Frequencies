@@ -2827,24 +2827,40 @@ PrefabInstance:
       value: Spark
       objectReference: {fileID: 0}
     - target: {fileID: 5028080213232827969, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
-      propertyPath: SizeBySpeedModule.curve.maxCurve.m_Curve.Array.data[1].time
-      value: 1
+      propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].time
+      value: 0.60136646
       objectReference: {fileID: 0}
     - target: {fileID: 5028080213232827969, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
-      propertyPath: SizeBySpeedModule.curve.maxCurve.m_Curve.Array.data[1].value
-      value: 0.33845943
+      propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].inSlope
+      value: -4.8460054
       objectReference: {fileID: 0}
     - target: {fileID: 5028080213232827969, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
-      propertyPath: SizeBySpeedModule.curve.maxCurve.m_Curve.Array.data[1].inSlope
-      value: 0.045358326
+      propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].inWeight
+      value: 0.19447422
       objectReference: {fileID: 0}
     - target: {fileID: 5028080213232827969, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
-      propertyPath: SizeBySpeedModule.curve.maxCurve.m_Curve.Array.data[1].inWeight
-      value: 0.13563448
+      propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].outSlope
+      value: -4.8460054
       objectReference: {fileID: 0}
     - target: {fileID: 5028080213232827969, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
-      propertyPath: SizeBySpeedModule.curve.maxCurve.m_Curve.Array.data[1].outSlope
-      value: 0.045358326
+      propertyPath: VelocityModule.speedModifier.maxCurve.m_Curve.Array.data[1].time
+      value: 0.30384344
+      objectReference: {fileID: 0}
+    - target: {fileID: 5028080213232827969, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
+      propertyPath: VelocityModule.speedModifier.maxCurve.m_Curve.Array.data[1].value
+      value: 0.18769062
+      objectReference: {fileID: 0}
+    - target: {fileID: 5028080213232827969, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
+      propertyPath: VelocityModule.speedModifier.maxCurve.m_Curve.Array.data[1].inSlope
+      value: -0.32696262
+      objectReference: {fileID: 0}
+    - target: {fileID: 5028080213232827969, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
+      propertyPath: VelocityModule.speedModifier.maxCurve.m_Curve.Array.data[1].inWeight
+      value: 0.48479965
+      objectReference: {fileID: 0}
+    - target: {fileID: 5028080213232827969, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
+      propertyPath: VelocityModule.speedModifier.maxCurve.m_Curve.Array.data[1].outSlope
+      value: -0.32696262
       objectReference: {fileID: 0}
     - target: {fileID: 7877061513991025854, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
       propertyPath: m_LocalPosition.x

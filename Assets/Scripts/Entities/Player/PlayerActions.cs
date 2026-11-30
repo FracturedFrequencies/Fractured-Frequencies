@@ -312,10 +312,14 @@ public class PlayerActions : MonoBehaviour
 
     private GroundPattern CreateAbilityPattern()
     {
-        GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        cube.name = "Ability Ground Pattern";
-        Destroy(cube.GetComponent<Collider>());
-        return cube.AddComponent<GroundPattern>();
+        GameObject pattern = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        pattern.name = "Ability Ground Pattern";
+
+        Collider patternCollider = pattern.GetComponent<Collider>();
+        patternCollider.enabled = false;
+        Destroy(patternCollider);
+
+        return pattern.AddComponent<GroundPattern>();
     }
 
     private Material GetPatternMaterial()

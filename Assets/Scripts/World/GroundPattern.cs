@@ -48,11 +48,8 @@ public class GroundPattern : MonoBehaviour
         this.density = Mathf.Clamp01(density);
         this.invertedDensity = invertedDensity;
 
-        transform.SetPositionAndRotation(
-            center + Vector3.up * (height * 0.5f),
-            rotation);
-        transform.position += Vector3.up * GetHeightVariation(center);
-        transform.localScale = new Vector3(size, height, size);
+        transform.SetPositionAndRotation(center + Vector3.up * height, rotation);
+        transform.localScale = new Vector3(size / 10f, 1f, size / 10f);
 
         patternRenderers = GetComponentsInChildren<Renderer>(true);
         patternPropertyBlock = new MaterialPropertyBlock();
@@ -97,10 +94,7 @@ public class GroundPattern : MonoBehaviour
     {
         this.center = center;
         this.rotation = rotation;
-        transform.SetPositionAndRotation(
-            center + Vector3.up * (height * 0.5f),
-            rotation);
-        transform.position += Vector3.up * GetHeightVariation(center);
+        transform.SetPositionAndRotation(center + Vector3.up * height, rotation);
     }
 
     public bool IsInsidePatternArea(Vector3 point)
@@ -229,10 +223,4 @@ public class GroundPattern : MonoBehaviour
             : value <= -threshold || value >= threshold;
     }
 
-    private static float GetHeightVariation(Vector3 worldPosition)
-    {
-        return Mathf.Sin(
-            worldPosition.x * 12.9898f
-            + worldPosition.z * 78.233f) * 0.001f;
-    }
 }
