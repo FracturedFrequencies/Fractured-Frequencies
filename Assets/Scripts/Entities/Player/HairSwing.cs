@@ -10,7 +10,7 @@ public class HairSwing : MonoBehaviour
     [SerializeField] private PlayerActions playerActions;
 
     [Header("Swing")]
-    [SerializeField] private float duration = 0.5f;     // whole swing incl. return
+    [SerializeField] private float duration = 0.4f;     // whole swing incl. return
     [SerializeField] private float windUpAngle = 120f;    // pull back before the strike
     [SerializeField] private float strikeAngle = 120f;   // sweep forward
     [SerializeField] private bool alternateDirection = true;

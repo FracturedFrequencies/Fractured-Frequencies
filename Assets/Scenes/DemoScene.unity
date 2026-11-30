@@ -4027,8 +4027,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HairSwing
   hairPivot: {fileID: 1070363983}
   playerActions: {fileID: 357105279}
-  duration: 0.35
-  windUpAngle: 40
+  duration: 0.4
+  windUpAngle: 120
   strikeAngle: 120
   alternateDirection: 1
 --- !u!1 &927542978457957340
