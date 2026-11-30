@@ -21,7 +21,9 @@ public class PlayerActions : MonoBehaviour
     private ParticleSystem chargingSparkSystem;
     private float sparkEmissionAccumulator;
     private bool hasInvalidSparkPrefab;
+    private bool hasEmittedFullChargeBurst;
     private const float SparkEmissionRate = 10f;
+    private const int FullChargeSparkBurstCount = 20;
     private readonly Dictionary<Entity, GameObject> patternIndicators =
         new Dictionary<Entity, GameObject>();
     private readonly HashSet<Entity> entitiesInsidePattern = new HashSet<Entity>();
@@ -275,6 +277,7 @@ public class PlayerActions : MonoBehaviour
             previewAbility = ability;
             previewChargeStartedAt = Time.time;
             sparkEmissionAccumulator = 0f;
+            hasEmittedFullChargeBurst = false;
         }
         else
         {
@@ -282,18 +285,25 @@ public class PlayerActions : MonoBehaviour
         }
 
         float chargeTime = ability.ChargeTime;
-        float charge = chargeTime <= 0f
+        float normalizedChargeTime = chargeTime <= 0f
             ? 1f
             : Mathf.Clamp01((Time.time - previewChargeStartedAt) / chargeTime);
+        float charge = 1f - Mathf.Pow(1f - normalizedChargeTime, 3f);
         previewPattern.SetDensity(settings.density * charge);
 
         if (charge >= 1f)
         {
             UpdateChargingSparks();
+            if (!hasEmittedFullChargeBurst)
+            {
+                EmitSparksInPattern(FullChargeSparkBurstCount);
+                hasEmittedFullChargeBurst = true;
+            }
         }
         else
         {
             ClearChargingSparks();
+            hasEmittedFullChargeBurst = false;
         }
 
         UpdatePatternIndicators();
@@ -342,6 +352,7 @@ public class PlayerActions : MonoBehaviour
         previewAbility = null;
         invalidPreviewAbility = null;
         previewChargeStartedAt = 0f;
+        hasEmittedFullChargeBurst = false;
     }
 
     private void UpdatePatternIndicators()
@@ -515,7 +526,17 @@ public class PlayerActions : MonoBehaviour
         int particlesToEmit = Mathf.FloorToInt(sparkEmissionAccumulator);
         sparkEmissionAccumulator -= particlesToEmit;
 
-        for (int i = 0; i < particlesToEmit; i++)
+        EmitSparksInPattern(particlesToEmit);
+    }
+
+    private void EmitSparksInPattern(int count)
+    {
+        if (chargingSparkSystem == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < count; i++)
         {
             if (!TryGetRandomSparkPosition(out Vector3 position))
             {
