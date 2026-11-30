@@ -208,7 +208,8 @@ public class PlayerActions : MonoBehaviour
 
         ability.Activate(
             previewPattern.GetEntitiesInside(),
-            previewPattern.Center);
+            previewPattern.Center,
+            ability.GetCharge(Time.time - previewChargeStartedAt));
     }
 
     private void UpdateAbilityPreview()
@@ -284,11 +285,7 @@ public class PlayerActions : MonoBehaviour
             previewPattern.SetPlacement(mousePoint, patternRotation, patternHeight);
         }
 
-        float chargeTime = ability.ChargeTime;
-        float normalizedChargeTime = chargeTime <= 0f
-            ? 1f
-            : Mathf.Clamp01((Time.time - previewChargeStartedAt) / chargeTime);
-        float charge = 1f - Mathf.Pow(1f - normalizedChargeTime, 3f);
+        float charge = ability.GetCharge(Time.time - previewChargeStartedAt);
         previewPattern.SetDensity(settings.density * charge);
 
         if (charge >= 1f)
