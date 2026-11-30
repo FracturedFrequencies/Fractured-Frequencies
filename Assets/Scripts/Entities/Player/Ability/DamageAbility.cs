@@ -35,8 +35,9 @@ public class DamageAbility : Ability
 
     protected override void ApplyToTarget(
         Entity target,
-        Vector3 areaOrigin)
+        Vector3 areaOrigin,
+        float charge)
     {
-        target.TakeDamage(damage, areaOrigin, 0);
+        target.TakeDamage(Mathf.RoundToInt(damage * charge), areaOrigin, 0);
     }
 }

@@ -14,6 +14,8 @@ public class GroundPattern : MonoBehaviour
     private float b;
     private float density;
     private bool invertedDensity;
+    private Renderer[] patternRenderers;
+    private MaterialPropertyBlock patternPropertyBlock;
     private readonly HashSet<Entity> entitiesWarnedAboutMissingColliders =
         new HashSet<Entity>();
 
@@ -46,31 +48,45 @@ public class GroundPattern : MonoBehaviour
         this.density = Mathf.Clamp01(density);
         this.invertedDensity = invertedDensity;
 
-        transform.SetPositionAndRotation(
-            center + Vector3.up * (height * 0.5f),
-            rotation);
-        transform.position += Vector3.up * GetHeightVariation(center);
-        transform.localScale = new Vector3(size, height, size);
+        transform.SetPositionAndRotation(center + Vector3.up * height, rotation);
+        transform.localScale = new Vector3(size / 10f, 1f, size / 10f);
 
-        Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
-        MaterialPropertyBlock propertyBlock = new MaterialPropertyBlock();
+        patternRenderers = GetComponentsInChildren<Renderer>(true);
+        patternPropertyBlock = new MaterialPropertyBlock();
 
-        foreach (Renderer renderer in renderers)
+        foreach (Renderer renderer in patternRenderers)
         {
             if (patternMaterial != null)
             {
                 renderer.sharedMaterial = patternMaterial;
             }
 
-            renderer.GetPropertyBlock(propertyBlock);
-            propertyBlock.SetColor("_BaseColor", patternColor);
-            propertyBlock.SetFloat("_N", n);
-            propertyBlock.SetFloat("_M", m);
-            propertyBlock.SetFloat("_A", a);
-            propertyBlock.SetFloat("_B", b);
-            propertyBlock.SetFloat("_Density", this.density);
-            propertyBlock.SetFloat("_InvertedDensity", invertedDensity ? 1f : 0f);
-            renderer.SetPropertyBlock(propertyBlock);
+            renderer.GetPropertyBlock(patternPropertyBlock);
+            patternPropertyBlock.SetColor("_BaseColor", patternColor);
+            patternPropertyBlock.SetFloat("_N", n);
+            patternPropertyBlock.SetFloat("_M", m);
+            patternPropertyBlock.SetFloat("_A", a);
+            patternPropertyBlock.SetFloat("_B", b);
+            patternPropertyBlock.SetFloat("_Density", this.density);
+            patternPropertyBlock.SetFloat("_InvertedDensity", invertedDensity ? 1f : 0f);
+            renderer.SetPropertyBlock(patternPropertyBlock);
+        }
+    }
+
+    public void SetDensity(float density)
+    {
+        this.density = Mathf.Clamp01(density);
+
+        if (patternRenderers == null || patternPropertyBlock == null)
+        {
+            return;
+        }
+
+        foreach (Renderer renderer in patternRenderers)
+        {
+            renderer.GetPropertyBlock(patternPropertyBlock);
+            patternPropertyBlock.SetFloat("_Density", this.density);
+            renderer.SetPropertyBlock(patternPropertyBlock);
         }
     }
 
@@ -78,10 +94,7 @@ public class GroundPattern : MonoBehaviour
     {
         this.center = center;
         this.rotation = rotation;
-        transform.SetPositionAndRotation(
-            center + Vector3.up * (height * 0.5f),
-            rotation);
-        transform.position += Vector3.up * GetHeightVariation(center);
+        transform.SetPositionAndRotation(center + Vector3.up * height, rotation);
     }
 
     public bool IsInsidePatternArea(Vector3 point)
@@ -210,10 +223,4 @@ public class GroundPattern : MonoBehaviour
             : value <= -threshold || value >= threshold;
     }
 
-    private static float GetHeightVariation(Vector3 worldPosition)
-    {
-        return Mathf.Sin(
-            worldPosition.x * 12.9898f
-            + worldPosition.z * 78.233f) * 0.001f;
-    }
 }

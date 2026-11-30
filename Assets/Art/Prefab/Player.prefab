@@ -460,11 +460,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerActions
   abilities:
   - {fileID: 11400000, guid: 7192b52923bb1684c83c82e87266931d, type: 2}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  patternHeight: 0.1
+  - {fileID: 11400000, guid: 86b3d4f51a024d0f9f8c23e7a64b1d52, type: 2}
+  - {fileID: 11400000, guid: 7192b52923bb1684c83c82e87266931d, type: 2}
+  - {fileID: 11400000, guid: 7192b52923bb1684c83c82e87266931d, type: 2}
+  patternHeight: 0.01
   patternIndicatorPrefab: {fileID: 923461182028793110, guid: 2d7aa4bc54819a04fa9ce8d3b81d54ff, type: 3}
+  sparkParticlePrefab: {fileID: 59774504336810707, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
   actionTimer: 0.5
   sliceDamage: 25
   sliceLength: 5

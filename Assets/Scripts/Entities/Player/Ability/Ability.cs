@@ -6,6 +6,10 @@ public abstract class Ability : ScriptableObject
     [SerializeField]
     private Color patternColor = new Color(0f, 0f, 0f, 0.35f);
 
+    [Min(0f)]
+    [SerializeField]
+    private float chargeTime;
+
     public abstract GroundPatternSettings GroundPattern { get; }
 
     public Color PatternColor
@@ -13,9 +17,23 @@ public abstract class Ability : ScriptableObject
         get { return patternColor; }
     }
 
+    public float ChargeTime
+    {
+        get { return Mathf.Max(0f, chargeTime); }
+    }
+
+    public float GetCharge(float elapsedTime)
+    {
+        float normalizedChargeTime = ChargeTime <= 0f
+            ? 1f
+            : Mathf.Clamp01(elapsedTime / ChargeTime);
+        return 1f - Mathf.Pow(1f - normalizedChargeTime, 3f);
+    }
+
     public void Activate(
         IReadOnlyList<Entity> targets,
-        Vector3 areaOrigin)
+        Vector3 areaOrigin,
+        float charge)
 
     {
         foreach (Entity target in targets)
@@ -25,7 +43,7 @@ public abstract class Ability : ScriptableObject
                 continue;
             }
 
-            ApplyToTarget(target, areaOrigin);
+            ApplyToTarget(target, areaOrigin, Mathf.Clamp01(charge));
         }
     }
 
@@ -41,5 +59,6 @@ public abstract class Ability : ScriptableObject
 
     protected abstract void ApplyToTarget(
         Entity target,
-        Vector3 areaOrigin);
+        Vector3 areaOrigin,
+        float charge);
 }

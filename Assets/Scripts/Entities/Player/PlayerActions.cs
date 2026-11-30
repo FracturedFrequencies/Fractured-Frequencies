@@ -10,12 +10,20 @@ public class PlayerActions : MonoBehaviour
     [Header("Ability Pattern Preview")]
     [SerializeField] private float patternHeight = 0.01f;
     [SerializeField] private GameObject patternIndicatorPrefab;
+    [SerializeField] private GameObject sparkParticlePrefab;
 
     private readonly List<bool> actionQueue = new List<bool>();
     private GroundPattern previewPattern;
     private Ability previewAbility;
     private Ability invalidPreviewAbility;
+    private float previewChargeStartedAt;
     private Material runtimePatternMaterial;
+    private ParticleSystem chargingSparkSystem;
+    private float sparkEmissionAccumulator;
+    private bool hasInvalidSparkPrefab;
+    private bool hasEmittedFullChargeBurst;
+    private const float SparkEmissionRate = 10f;
+    private const int FullChargeSparkBurstCount = 20;
     private readonly Dictionary<Entity, GameObject> patternIndicators =
         new Dictionary<Entity, GameObject>();
     private readonly HashSet<Entity> entitiesInsidePattern = new HashSet<Entity>();
@@ -59,6 +67,19 @@ public class PlayerActions : MonoBehaviour
         if (patternIndicatorPrefab == null)
         {
             Debug.LogError("PlayerActions requires a pattern indicator prefab.", this);
+        }
+
+        if (sparkParticlePrefab == null)
+        {
+            Debug.LogError("PlayerActions requires a spark particle prefab.", this);
+            hasInvalidSparkPrefab = true;
+        }
+        else if (sparkParticlePrefab.GetComponent<ParticleSystem>() == null)
+        {
+            Debug.LogError(
+                "The spark particle prefab must contain a ParticleSystem.",
+                sparkParticlePrefab);
+            hasInvalidSparkPrefab = true;
         }
     }
 
@@ -192,7 +213,8 @@ public class PlayerActions : MonoBehaviour
 
         ability.Activate(
             previewPattern.GetEntitiesInside(),
-            previewPattern.Center);
+            previewPattern.Center,
+            ability.GetCharge(Time.time - previewChargeStartedAt));
     }
 
     private void UpdateAbilityPreview()
@@ -228,10 +250,10 @@ public class PlayerActions : MonoBehaviour
 
         Quaternion patternRotation =
             Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+        GroundPatternSettings settings = ability.GroundPattern;
 
         if (previewPattern == null || previewAbility != ability)
         {
-            GroundPatternSettings settings = ability.GroundPattern;
             if (settings.size <= 0f || settings.n < 0 || settings.m < 0)
             {
                 Debug.LogError("Ability ground pattern settings are invalid.", ability);
@@ -259,10 +281,31 @@ public class PlayerActions : MonoBehaviour
                 settings.invertedDensity,
                 GetPatternMaterial());
             previewAbility = ability;
+            previewChargeStartedAt = Time.time;
+            sparkEmissionAccumulator = 0f;
+            hasEmittedFullChargeBurst = false;
         }
         else
         {
             previewPattern.SetPlacement(mousePoint, patternRotation, patternHeight);
+        }
+
+        float charge = ability.GetCharge(Time.time - previewChargeStartedAt);
+        previewPattern.SetDensity(settings.density * charge);
+
+        if (charge >= 1f)
+        {
+            UpdateChargingSparks();
+            if (!hasEmittedFullChargeBurst)
+            {
+                EmitSparksInPattern(FullChargeSparkBurstCount);
+                hasEmittedFullChargeBurst = true;
+            }
+        }
+        else
+        {
+            ClearChargingSparks();
+            hasEmittedFullChargeBurst = false;
         }
 
         UpdatePatternIndicators();
@@ -271,10 +314,14 @@ public class PlayerActions : MonoBehaviour
 
     private GroundPattern CreateAbilityPattern()
     {
-        GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        cube.name = "Ability Ground Pattern";
-        Destroy(cube.GetComponent<Collider>());
-        return cube.AddComponent<GroundPattern>();
+        GameObject pattern = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        pattern.name = "Ability Ground Pattern";
+
+        Collider patternCollider = pattern.GetComponent<Collider>();
+        patternCollider.enabled = false;
+        Destroy(patternCollider);
+
+        return pattern.AddComponent<GroundPattern>();
     }
 
     private Material GetPatternMaterial()
@@ -300,6 +347,7 @@ public class PlayerActions : MonoBehaviour
     private void HideAbilityPreview()
     {
         ClearPatternIndicators();
+        ClearChargingSparks();
 
         if (previewPattern != null)
         {
@@ -309,6 +357,8 @@ public class PlayerActions : MonoBehaviour
         previewPattern = null;
         previewAbility = null;
         invalidPreviewAbility = null;
+        previewChargeStartedAt = 0f;
+        hasEmittedFullChargeBurst = false;
     }
 
     private void UpdatePatternIndicators()
@@ -332,7 +382,7 @@ public class PlayerActions : MonoBehaviour
             {
                 if (indicator != null)
                 {
-                    ApplyPatternIndicatorColor(indicator, patternColor);
+                    ApplyParticleColor(indicator, patternColor);
                 }
             }
 
@@ -356,7 +406,7 @@ public class PlayerActions : MonoBehaviour
             {
                 indicator = Instantiate(patternIndicatorPrefab, entity.transform);
                 patternIndicators[entity] = indicator;
-                ApplyPatternIndicatorColor(indicator, patternColor);
+                ApplyParticleColor(indicator, patternColor);
             }
         }
 
@@ -382,14 +432,14 @@ public class PlayerActions : MonoBehaviour
         }
     }
 
-    private void ApplyPatternIndicatorColor(GameObject indicator, Color patternColor)
+    private void ApplyParticleColor(GameObject particleObject, Color patternColor)
     {
-        ParticleSystem particleSystem = indicator.GetComponent<ParticleSystem>();
+        ParticleSystem particleSystem = particleObject.GetComponent<ParticleSystem>();
         if (particleSystem == null)
         {
             Debug.LogError(
-                "The pattern indicator prefab must contain a ParticleSystem.",
-                indicator);
+                "The particle prefab must contain a ParticleSystem.",
+                particleObject);
             return;
         }
 
@@ -398,7 +448,7 @@ public class PlayerActions : MonoBehaviour
         if (!colorModule.enabled)
         {
             Debug.LogError(
-                "The pattern indicator ParticleSystem must enable Color over Lifetime.",
+                "The particle system must enable Color over Lifetime.",
                 particleSystem);
             return;
         }
@@ -408,7 +458,7 @@ public class PlayerActions : MonoBehaviour
             || original.gradient == null)
         {
             Debug.LogError(
-                "The pattern indicator Color over Lifetime must use a gradient.",
+                "The particle system Color over Lifetime must use a gradient.",
                 particleSystem);
             return;
         }
@@ -436,6 +486,112 @@ public class PlayerActions : MonoBehaviour
         gradient.SetKeys(colorKeys, sourceGradient.alphaKeys);
         gradient.mode = sourceGradient.mode;
         colorModule.color = new ParticleSystem.MinMaxGradient(gradient);
+    }
+
+    private void UpdateChargingSparks()
+    {
+        if (chargingSparkSystem == null)
+        {
+            if (hasInvalidSparkPrefab)
+            {
+                return;
+            }
+
+            GameObject sparkObject = Instantiate(sparkParticlePrefab);
+            chargingSparkSystem = sparkObject.GetComponent<ParticleSystem>();
+            if (chargingSparkSystem == null)
+            {
+                Debug.LogError(
+                    "The spark particle prefab must contain a ParticleSystem.",
+                    sparkObject);
+                Destroy(sparkObject);
+                hasInvalidSparkPrefab = true;
+                return;
+            }
+
+            chargingSparkSystem.Stop(
+                true,
+                ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            ParticleSystem.MainModule main = chargingSparkSystem.main;
+            main.loop = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            ParticleSystem.EmissionModule emission = chargingSparkSystem.emission;
+            emission.enabled = false;
+
+            ApplyParticleColor(sparkObject, previewAbility.PatternColor);
+            chargingSparkSystem.Play();
+        }
+
+        chargingSparkSystem.transform.SetPositionAndRotation(
+            previewPattern.Center + Vector3.up * 0.05f,
+            previewPattern.transform.rotation * Quaternion.Euler(-90f, 0f, 0f));
+
+        sparkEmissionAccumulator += Time.deltaTime * SparkEmissionRate;
+        int particlesToEmit = Mathf.FloorToInt(sparkEmissionAccumulator);
+        sparkEmissionAccumulator -= particlesToEmit;
+
+        EmitSparksInPattern(particlesToEmit);
+    }
+
+    private void EmitSparksInPattern(int count)
+    {
+        if (chargingSparkSystem == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            if (!TryGetRandomSparkPosition(out Vector3 position))
+            {
+                continue;
+            }
+
+            ParticleSystem.EmitParams emitParams = new ParticleSystem.EmitParams
+            {
+                position = position,
+                applyShapeToPosition = false
+            };
+            chargingSparkSystem.Emit(emitParams, 1);
+        }
+    }
+
+    private bool TryGetRandomSparkPosition(out Vector3 position)
+    {
+        GroundPatternSettings settings = previewAbility.GroundPattern;
+        float halfSize = settings.size * 0.5f;
+
+        for (int attempt = 0; attempt < 32; attempt++)
+        {
+            Vector3 localOffset = new Vector3(
+                Random.Range(-halfSize, halfSize),
+                0f,
+                Random.Range(-halfSize, halfSize));
+            Vector3 candidate = previewPattern.Center
+                + previewPattern.transform.rotation * localOffset;
+
+            if (previewPattern.IsInsidePatternArea(candidate))
+            {
+                position = candidate + Vector3.up * 0.05f;
+                return true;
+            }
+        }
+
+        position = Vector3.zero;
+        return false;
+    }
+
+    private void ClearChargingSparks()
+    {
+        if (chargingSparkSystem != null)
+        {
+            Destroy(chargingSparkSystem.gameObject);
+        }
+
+        chargingSparkSystem = null;
+        sparkEmissionAccumulator = 0f;
     }
 
     private void ClearPatternIndicators()

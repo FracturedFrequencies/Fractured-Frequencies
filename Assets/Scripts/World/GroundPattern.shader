@@ -108,7 +108,7 @@ Shader "Custom/GroundPattern"
             {
                 clip(input.normalWS.y - 0.5);
 
-                float2 coordinates = saturate(input.positionOS.xz + 0.5);
+                float2 coordinates = saturate(input.positionOS.xz / 10.0 + 0.5);
                 float functionValue = Chladni(coordinates);
                 float edgeDistance = min(
                     min(coordinates.x, 1.0 - coordinates.x),
