@@ -1632,6 +1632,17 @@ Transform:
   - {fileID: 1746930496}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1034079812 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7217163850929255988, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
+  m_PrefabInstance: {fileID: 6929667194238104662}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c698abb91ffb30b4892088cc68d2a631, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerActions
 --- !u!1 &1087777772
 GameObject:
   m_ObjectHideFlags: 0
@@ -2080,6 +2091,47 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1182439168}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1236912157
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1236912158}
+  m_Layer: 0
+  m_Name: HairPivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1236912158
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1236912157}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.04, y: 1.59, z: -0.03}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 984036718804313374}
+  - {fileID: 7977263077545494327}
+  - {fileID: 7952819203477051474}
+  - {fileID: 2684404822229638368}
+  - {fileID: 3924044092596232902}
+  - {fileID: 4054419149090193244}
+  - {fileID: 1283427835795389853}
+  - {fileID: 8808167014265230676}
+  - {fileID: 791686494030929840}
+  - {fileID: 2492995309313431632}
+  m_Father: {fileID: 522562473585043653}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1335235469
 GameObject:
   m_ObjectHideFlags: 0
@@ -2910,6 +2962,10 @@ PrefabInstance:
 --- !u!1001 &6929667194238104662
 PrefabInstance:
   m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3657983112242375047}
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
