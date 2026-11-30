@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DamageAbility
   m_EditorClassIdentifier: Assembly-CSharp::DamageAbility
   patternColor: {r: 0, g: 1, b: 0, a: 0.35}
+  chargeTime: 0
   groundPattern:
     size: 10
     n: 1

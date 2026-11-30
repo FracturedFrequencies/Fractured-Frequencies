@@ -6,11 +6,20 @@ public abstract class Ability : ScriptableObject
     [SerializeField]
     private Color patternColor = new Color(0f, 0f, 0f, 0.35f);
 
+    [Min(0f)]
+    [SerializeField]
+    private float chargeTime;
+
     public abstract GroundPatternSettings GroundPattern { get; }
 
     public Color PatternColor
     {
         get { return patternColor; }
+    }
+
+    public float ChargeTime
+    {
+        get { return Mathf.Max(0f, chargeTime); }
     }
 
     public void Activate(
