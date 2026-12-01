@@ -36,7 +36,17 @@ public class PlayerController : MonoBehaviour
             ref velocitySmoothing,
             speedSmoothing);
         currentVelocity = new Vector3(horizontalVelocity.x, gravity, horizontalVelocity.z);
-        characterController.Move(currentVelocity * Time.deltaTime);
+
+	Vector3 extra_velocity = new Vector3(0f, 0f, 0f);
+
+	if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, 100.0f, LayerMask.GetMask("Ground"), QueryTriggerInteraction.Ignore)) {
+		movable_platform mvbl_pltfrm = hit.transform.gameObject.GetComponentInParent<movable_platform>(true);
+
+		if (mvbl_pltfrm != null)
+			extra_velocity = mvbl_pltfrm.velocity;
+	}
+
+        characterController.Move(currentVelocity * Time.deltaTime + extra_velocity);
     }
 
     private void ApplyGravity()
