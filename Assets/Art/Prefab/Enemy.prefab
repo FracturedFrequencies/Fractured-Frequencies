@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 3722865832132505798}
   - component: {fileID: 637879515879621838}
   - component: {fileID: -660751704367316453}
-  - component: {fileID: 8450513912182633536}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -107,26 +106,6 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &8450513912182633536
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 740874983058582889}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6224e1605c51ede1899de8e7a1cfbbe7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
-  segmentSize: 25
-  overrideMaxHealth: 0
-  heightAboveHead: 1
-  size: {x: 80, y: 8}
-  hideWhenFull: 0
-  fillColor: {r: 0.85, g: 0.2, b: 0.45, a: 1}
-  trailColor: {r: 1, g: 0.9, b: 0.9, a: 1}
-  backColor: {r: 0.08, g: 0.05, b: 0.12, a: 0.85}
 --- !u!1 &2377599336490437990
 GameObject:
   m_ObjectHideFlags: 0
