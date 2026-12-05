@@ -126,17 +126,17 @@ MonoBehaviour:
   soundDeath: {fileID: 8300000, guid: a1a7a7f7a23f6f044a14cca3135485c4, type: 3}
   gravityMultiplier: 10
   patrolRadius: 8
+  patrolPauseMin: 1
+  patrolPauseMax: 3
   detectionDistance: 12
-  attackRange: 3
-  attackRangeHysteresis: 1
-  circleDistance: 2.5
-  circleDuration: 1.5
-  circleAngularSpeed: 120
+  attackRange: 10
+  retreatDistance: 12
   destinationRefreshInterval: 0.25
   navMeshSampleRadius: 2
   lungeSpeed: 10
   lungeDuration: 1
-  lungeHitDistance: 1
+  damageColliderOffset: {x: 0, y: 1, z: 0.8}
+  damageColliderRadius: 0.5
   attackDamage: 10
   attackKnockback: 1
   patrolArrivalDistance: 0.5

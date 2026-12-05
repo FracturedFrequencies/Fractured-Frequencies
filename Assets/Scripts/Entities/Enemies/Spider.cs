@@ -8,19 +8,18 @@ public class Spider : Entity
     {
         Patrolling,
         Chasing,
-        Circling,
+        FinishingLastTarget,
         Lunging,
         Retreating
     }
 
     [SerializeField] private float gravityMultiplier = 10f;
     [SerializeField] private float patrolRadius = 8f;
+    [SerializeField] private float patrolPauseMin = 1f;
+    [SerializeField] private float patrolPauseMax = 3f;
     [SerializeField] private float detectionDistance = 12f;
     [SerializeField] private float attackRange = 3f;
-    [SerializeField] private float attackRangeHysteresis = 1f;
-    [SerializeField] private float circleDistance = 2.5f;
-    [SerializeField] private float circleDuration = 1.5f;
-    [SerializeField] private float circleAngularSpeed = 120f;
+    [SerializeField] private float retreatDistance = 4f;
     [SerializeField] private float destinationRefreshInterval = 0.25f;
     [SerializeField] private float navMeshSampleRadius = 2f;
     [SerializeField] private float lungeSpeed = 10f;
@@ -41,7 +40,7 @@ public class Spider : Entity
     private float gravity;
     private float stateStartTime;
     private float nextDestinationUpdate;
-    private float circleAngle;
+    private float nextPatrolMoveTime;
     private bool hasPatrolDestination;
     private bool hasDamagedPlayer;
     private Vector3 retreatDestination;
@@ -82,7 +81,20 @@ public class Spider : Entity
         {
             Debug.LogError("Spider's Player-tagged GameObject must have an Entity component.", this);
             enabled = false;
+            return;
         }
+
+        nextPatrolMoveTime = Time.time + Random.Range(patrolPauseMin, patrolPauseMax);
+    }
+
+    public override void TakeDamage(int damage, Vector3 origin, float knockbackMultiplier)
+    {
+        if (state == State.Lunging)
+        {
+            BeginRetreat();
+        }
+
+        base.TakeDamage(damage, origin, knockbackMultiplier);
     }
 
     private void OnDisable()
@@ -137,7 +149,7 @@ public class Spider : Entity
                 {
                     if (playerDistance <= attackRange)
                     {
-                        BeginCircling();
+                        BeginLunge();
                     }
                     else
                     {
@@ -153,11 +165,11 @@ public class Spider : Entity
             case State.Chasing:
                 if (playerDistance > detectionDistance)
                 {
-                    BeginPatrolling();
+                    state = State.FinishingLastTarget;
                 }
                 else if (playerDistance <= attackRange)
                 {
-                    BeginCircling();
+                    BeginLunge();
                 }
                 else
                 {
@@ -165,19 +177,8 @@ public class Spider : Entity
                 }
                 break;
 
-            case State.Circling:
-                if (playerDistance > detectionDistance)
-                {
-                    BeginPatrolling();
-                }
-                else if (playerDistance > attackRange + attackRangeHysteresis)
-                {
-                    BeginChasing();
-                }
-                else
-                {
-                    UpdateCircling();
-                }
+            case State.FinishingLastTarget:
+                UpdateFinishingLastTarget();
                 break;
 
             case State.Lunging:
@@ -190,15 +191,37 @@ public class Spider : Entity
         }
     }
 
-    private void UpdatePatrol()
+    private void UpdateFinishingLastTarget()
     {
-        if (hasPatrolDestination &&
-            (agent.pathPending || (agent.hasPath && agent.remainingDistance > patrolArrivalDistance)))
+        if (agent.pathPending)
         {
             return;
         }
 
-        if (Time.time < nextDestinationUpdate)
+        if (!agent.hasPath ||
+            agent.pathStatus == NavMeshPathStatus.PathInvalid ||
+            agent.remainingDistance <= patrolArrivalDistance)
+        {
+            BeginPatrolling();
+        }
+    }
+
+    private void UpdatePatrol()
+    {
+        if (hasPatrolDestination)
+        {
+            if (agent.pathPending || (agent.hasPath && agent.remainingDistance > patrolArrivalDistance))
+            {
+                return;
+            }
+
+            hasPatrolDestination = false;
+            agent.ResetPath();
+            nextPatrolMoveTime = Time.time + Random.Range(patrolPauseMin, patrolPauseMax);
+            return;
+        }
+
+        if (Time.time < nextPatrolMoveTime || Time.time < nextDestinationUpdate)
         {
             return;
         }
@@ -224,6 +247,7 @@ public class Spider : Entity
         agent.speed = normalSpeed;
         hasPatrolDestination = false;
         nextDestinationUpdate = 0f;
+        nextPatrolMoveTime = Time.time + Random.Range(patrolPauseMin, patrolPauseMax);
         agent.ResetPath();
     }
 
@@ -233,40 +257,6 @@ public class Spider : Entity
         agent.speed = normalSpeed;
         hasPatrolDestination = false;
         agent.SetDestination(player.position);
-    }
-
-    private void BeginCircling()
-    {
-        state = State.Circling;
-        stateStartTime = Time.time;
-        nextDestinationUpdate = 0f;
-        agent.speed = normalSpeed;
-        Vector3 fromPlayer = transform.position - player.position;
-        circleAngle = Mathf.Atan2(fromPlayer.z, fromPlayer.x) * Mathf.Rad2Deg;
-    }
-
-    private void UpdateCircling()
-    {
-        if (Time.time - stateStartTime >= circleDuration)
-        {
-            BeginLunge();
-            return;
-        }
-
-        circleAngle += circleAngularSpeed * Time.deltaTime;
-        if (Time.time < nextDestinationUpdate)
-        {
-            return;
-        }
-
-        nextDestinationUpdate = Time.time + destinationRefreshInterval;
-        float angleRadians = circleAngle * Mathf.Deg2Rad;
-        Vector3 offset = new Vector3(Mathf.Cos(angleRadians), 0f, Mathf.Sin(angleRadians));
-        Vector3 target = player.position + offset * circleDistance;
-        if (TrySampleNavMesh(target, out Vector3 circlePoint))
-        {
-            agent.SetDestination(circlePoint);
-        }
     }
 
     private void BeginLunge()
@@ -293,7 +283,6 @@ public class Spider : Entity
             return;
         }
 
-        agent.SetDestination(player.position);
     }
 
     private void BeginRetreat()
@@ -309,7 +298,7 @@ public class Spider : Entity
             awayFromPlayer = -transform.forward;
         }
 
-        retreatDestination = player.position + awayFromPlayer.normalized * circleDistance;
+        retreatDestination = player.position + awayFromPlayer.normalized * retreatDistance;
         UpdateRetreatDestination();
     }
 
@@ -323,7 +312,14 @@ public class Spider : Entity
         if (!agent.pathPending &&
             HorizontalDistance(transform.position, retreatDestination) <= patrolArrivalDistance)
         {
-            BeginCircling();
+            if (HorizontalDistance(transform.position, player.position) <= detectionDistance)
+            {
+                BeginChasing();
+            }
+            else
+            {
+                BeginPatrolling();
+            }
         }
     }
 
@@ -337,7 +333,7 @@ public class Spider : Entity
             awayFromPlayer = -transform.forward;
         }
 
-        Vector3 target = player.position + awayFromPlayer.normalized * circleDistance;
+        Vector3 target = player.position + awayFromPlayer.normalized * retreatDistance;
         if (TrySampleNavMesh(target, out Vector3 retreatPoint))
         {
             retreatDestination = retreatPoint;

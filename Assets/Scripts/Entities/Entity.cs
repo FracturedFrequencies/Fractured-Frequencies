@@ -14,7 +14,7 @@ public abstract class Entity : MonoBehaviour
     [SerializeField] private AudioClip soundDamage;
     [SerializeField] private AudioClip soundDeath;
 
-    public void TakeDamage(int damage, Vector3 origin, float knockbackMultiplier)
+    public virtual void TakeDamage(int damage, Vector3 origin, float knockbackMultiplier)
     {
         // Damage
         Attributes.health -= damage;
