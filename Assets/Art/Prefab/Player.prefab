@@ -409,6 +409,7 @@ MonoBehaviour:
   flashDuration: 0.05
   soundDamage: {fileID: 0}
   soundDeath: {fileID: 0}
+  deathParticlePrefab: {fileID: 8587911186556304948, guid: 3d4fb0919c8a1664caea5dc80659d81d, type: 3}
 --- !u!1001 &265493152248801599
 PrefabInstance:
   m_ObjectHideFlags: 0

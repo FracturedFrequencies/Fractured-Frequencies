@@ -54,6 +54,7 @@ MonoBehaviour:
   flashDuration: 0.05
   soundDamage: {fileID: 8300000, guid: 8f82c83938cf29b4ca7e9318527ce74d, type: 3}
   soundDeath: {fileID: 8300000, guid: a1a7a7f7a23f6f044a14cca3135485c4, type: 3}
+  deathParticlePrefab: {fileID: 1757018627862359233, guid: 0f0e9e9d1c235da47bb10d9dfd0ac5a7, type: 3}
   gravityMultiplier: 10
 --- !u!136 &637879515879621838
 CapsuleCollider:
