@@ -9,8 +9,7 @@ public class Spider : Entity
         Patrolling,
         Chasing,
         FinishingLastTarget,
-        Lunging,
-        Retreating
+        Lunging
     }
 
     [SerializeField] private float gravityMultiplier = 10f;
@@ -19,11 +18,11 @@ public class Spider : Entity
     [SerializeField] private float patrolPauseMax = 3f;
     [SerializeField] private float detectionDistance = 12f;
     [SerializeField] private float attackRange = 3f;
-    [SerializeField] private float retreatDistance = 4f;
     [SerializeField] private float destinationRefreshInterval = 0.25f;
     [SerializeField] private float navMeshSampleRadius = 2f;
     [SerializeField] private float lungeSpeed = 10f;
-    [SerializeField] private float lungeDuration = 1f;
+    [SerializeField] private float lungeDistance = 8f;
+    [SerializeField] private float lungeCooldown = 1f;
     [SerializeField] private Vector3 damageColliderOffset = new Vector3(0f, 1f, 0.8f);
     [SerializeField] private float damageColliderRadius = 0.5f;
     [SerializeField] private int attackDamage = 10;
@@ -38,12 +37,11 @@ public class Spider : Entity
     private State state;
     private float normalSpeed;
     private float gravity;
-    private float stateStartTime;
     private float nextDestinationUpdate;
+    private float nextLungeTime;
     private float nextPatrolMoveTime;
     private bool hasPatrolDestination;
     private bool hasDamagedPlayer;
-    private Vector3 retreatDestination;
 
     private const float GravityAcceleration = -9.81f;
 
@@ -91,7 +89,11 @@ public class Spider : Entity
     {
         if (state == State.Lunging)
         {
-            BeginRetreat();
+            EndLunge();
+            if (agent.isOnNavMesh)
+            {
+                agent.ResetPath();
+            }
         }
 
         base.TakeDamage(damage, origin, knockbackMultiplier);
@@ -147,7 +149,7 @@ public class Spider : Entity
             case State.Patrolling:
                 if (playerDistance <= detectionDistance)
                 {
-                    if (playerDistance <= attackRange)
+                    if (playerDistance <= attackRange && Time.time >= nextLungeTime)
                     {
                         BeginLunge();
                     }
@@ -169,7 +171,14 @@ public class Spider : Entity
                 }
                 else if (playerDistance <= attackRange)
                 {
-                    BeginLunge();
+                    if (Time.time >= nextLungeTime)
+                    {
+                        BeginLunge();
+                    }
+                    else
+                    {
+                        agent.SetDestination(player.position);
+                    }
                 }
                 else
                 {
@@ -183,10 +192,6 @@ public class Spider : Entity
 
             case State.Lunging:
                 UpdateLunge();
-                break;
-
-            case State.Retreating:
-                UpdateRetreat();
                 break;
         }
     }
@@ -262,95 +267,54 @@ public class Spider : Entity
     private void BeginLunge()
     {
         state = State.Lunging;
-        stateStartTime = Time.time;
         hasDamagedPlayer = false;
         damageCollider.enabled = true;
         agent.speed = lungeSpeed;
-        agent.SetDestination(player.position);
+
+        Vector3 lungeDirection = player.position - transform.position;
+        lungeDirection.y = 0f;
+        if (lungeDirection.sqrMagnitude <= Mathf.Epsilon)
+        {
+            lungeDirection = transform.forward;
+            lungeDirection.y = 0f;
+        }
+
+        if (lungeDirection.sqrMagnitude <= Mathf.Epsilon)
+        {
+            lungeDirection = Vector3.forward;
+        }
+
+        Vector3 destination = transform.position +
+            lungeDirection.normalized * Mathf.Max(0f, lungeDistance);
+        agent.SetDestination(destination);
     }
 
     private void UpdateLunge()
     {
-        if (TryDamagePlayer())
-        {
-            BeginRetreat();
-            return;
-        }
-
-        if (Time.time - stateStartTime >= lungeDuration)
-        {
-            BeginRetreat();
-            return;
-        }
-
-    }
-
-    private void BeginRetreat()
-    {
-        state = State.Retreating;
-        damageCollider.enabled = false;
-        agent.speed = normalSpeed;
-        nextDestinationUpdate = 0f;
-        Vector3 awayFromPlayer = transform.position - player.position;
-        awayFromPlayer.y = 0f;
-        if (awayFromPlayer.sqrMagnitude == 0f)
-        {
-            awayFromPlayer = -transform.forward;
-        }
-
-        retreatDestination = player.position + awayFromPlayer.normalized * retreatDistance;
-        UpdateRetreatDestination();
-    }
-
-    private void UpdateRetreat()
-    {
-        if (Time.time >= nextDestinationUpdate)
-        {
-            UpdateRetreatDestination();
-        }
+        TryDamagePlayer();
 
         if (!agent.pathPending &&
-            HorizontalDistance(transform.position, retreatDestination) <= patrolArrivalDistance)
+            (!agent.hasPath ||
+             agent.pathStatus == NavMeshPathStatus.PathInvalid ||
+             agent.remainingDistance <= patrolArrivalDistance))
         {
-            if (HorizontalDistance(transform.position, player.position) <= detectionDistance)
-            {
-                BeginChasing();
-            }
-            else
-            {
-                BeginPatrolling();
-            }
+            EndLunge();
         }
     }
 
-    private void UpdateRetreatDestination()
+    private void EndLunge()
     {
-        nextDestinationUpdate = Time.time + destinationRefreshInterval;
-        Vector3 awayFromPlayer = retreatDestination - player.position;
-        awayFromPlayer.y = 0f;
-        if (awayFromPlayer.sqrMagnitude == 0f)
-        {
-            awayFromPlayer = -transform.forward;
-        }
-
-        Vector3 target = player.position + awayFromPlayer.normalized * retreatDistance;
-        if (TrySampleNavMesh(target, out Vector3 retreatPoint))
-        {
-            retreatDestination = retreatPoint;
-        }
-        else
-        {
-            retreatDestination = target;
-        }
-
-        agent.SetDestination(retreatDestination);
+        state = State.Chasing;
+        damageCollider.enabled = false;
+        agent.speed = normalSpeed;
+        nextLungeTime = Time.time + Mathf.Max(0f, lungeCooldown);
     }
 
-    private bool TryDamagePlayer()
+    private void TryDamagePlayer()
     {
         if (hasDamagedPlayer)
         {
-            return false;
+            return;
         }
 
         Vector3 scale = damageCollider.transform.lossyScale;
@@ -370,11 +334,9 @@ public class Spider : Entity
             {
                 hasDamagedPlayer = true;
                 playerEntity.TakeDamage(attackDamage, transform.position, attackKnockback);
-                return true;
+                return;
             }
         }
-
-        return false;
     }
 
     private bool TrySampleNavMesh(Vector3 position, out Vector3 sampledPosition)
