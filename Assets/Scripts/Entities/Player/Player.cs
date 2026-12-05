@@ -6,5 +6,9 @@ public class Player : Entity
     {
         Attributes = new Attributes(100);
         PlayerReference.SetPlayer(this);
+        if (GetComponent<PlayerHealthHUD>() == null)
+        {
+            gameObject.AddComponent<PlayerHealthHUD>();
+        }
     }
 }
