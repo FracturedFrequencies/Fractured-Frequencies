@@ -723,7 +723,11 @@ public class PlayerActions : MonoBehaviour
     {
         if (chargingSparkSystem != null)
         {
-            Destroy(chargingSparkSystem.gameObject);
+            ParticleSystem.MainModule main = chargingSparkSystem.main;
+            main.stopAction = ParticleSystemStopAction.Destroy;
+            chargingSparkSystem.Stop(
+                true,
+                ParticleSystemStopBehavior.StopEmitting);
         }
 
         chargingSparkSystem = null;
