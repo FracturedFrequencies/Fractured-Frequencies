@@ -13,6 +13,8 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private GameObject sparkParticlePrefab;
 
     private readonly List<bool> actionQueue = new List<bool>();
+    private readonly Dictionary<Ability, float> abilityCooldowns =
+        new Dictionary<Ability, float>();
     private GroundPattern previewPattern;
     private Ability previewAbility;
     private Ability invalidPreviewAbility;
@@ -31,6 +33,8 @@ public class PlayerActions : MonoBehaviour
     private Color indicatorPatternColor;
     private bool hasIndicatorPatternColor;
     [SerializeField] private float actionTimer = 0.5f;
+    [Min(0f)]
+    [SerializeField] private float sliceCooldown = 0.25f;
     [SerializeField] private int sliceDamage = 25;
     [SerializeField] private float sliceLength = 5f;
     [SerializeField] private float sliceWidth = 2f;
@@ -182,10 +186,57 @@ public class PlayerActions : MonoBehaviour
 
         if (actionQueue[1] && actionQueue[2])
         {
-            return 4;
+            return 1;
         }
 
-        return 1;
+        return 4;
+    }
+
+    public Ability GetAbilityInSlot(int slotIndex)
+    {
+        return GetAbility(slotIndex + 1);
+    }
+
+    public float GetAbilityCooldownProgress(int slotIndex)
+    {
+        Ability ability = GetAbilityInSlot(slotIndex);
+        if (ability == null || ability.CooldownTime <= 0f)
+        {
+            return 1f;
+        }
+
+        if (!abilityCooldowns.TryGetValue(ability, out float nextAvailableTime)
+            || Time.time >= nextAvailableTime)
+        {
+            return 1f;
+        }
+
+        return Mathf.Clamp01(
+            1f - (nextAvailableTime - Time.time) / ability.CooldownTime);
+    }
+
+    public bool IsAbilitySlotReachable(int slotIndex)
+    {
+        if (slotIndex < 0 || slotIndex >= 4
+            || actionQueue.Count == 0
+            || actionQueue[0])
+        {
+            return false;
+        }
+
+        if (actionQueue.Count == 1)
+        {
+            return true;
+        }
+
+        if (actionQueue.Count == 2)
+        {
+            return actionQueue[1]
+                ? slotIndex < 2
+                : slotIndex >= 2;
+        }
+
+        return slotIndex == GetComboAbilityNumber() - 1;
     }
 
     private void ActivateAbility(int abilityNumber)
@@ -196,6 +247,12 @@ public class PlayerActions : MonoBehaviour
             Debug.LogWarning(
                 "Ability slot " + abilityNumber + " has no ability assigned.",
                 this);
+            return;
+        }
+
+        if (abilityCooldowns.TryGetValue(ability, out float nextAvailableTime)
+            && Time.time < nextAvailableTime)
+        {
             return;
         }
 
@@ -215,6 +272,7 @@ public class PlayerActions : MonoBehaviour
             previewPattern.GetEntitiesInside(),
             previewPattern.Center,
             ability.GetCharge(Time.time - previewChargeStartedAt));
+        abilityCooldowns[ability] = Time.time + ability.CooldownTime;
     }
 
     private void UpdateAbilityPreview()
@@ -642,6 +700,11 @@ public class PlayerActions : MonoBehaviour
 
     private void SliceAttack()
     {
+        if (Time.time - lastSliceAttackTime < Mathf.Max(0f, sliceCooldown))
+        {
+            return;
+        }
+
         lastSliceAttackTime = Time.time;
 
         SoundManager.Instance.PlaySound(
@@ -658,10 +721,10 @@ public class PlayerActions : MonoBehaviour
         GetSliceAttackSettings(
             out float tiltAngle,
             out float attackWidth,
-            out float widthMultiplier);        
-        
+            out float widthMultiplier);
+
         SliceStarted?.Invoke(tiltAngle);
-        
+
         InstantiateSlice(tiltAngle, widthMultiplier);
         ApplySliceDamage(attackWidth);
     }

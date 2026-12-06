@@ -10,6 +10,10 @@ public abstract class Ability : ScriptableObject
     [SerializeField]
     private float chargeTime;
 
+    [Min(0f)]
+    [SerializeField]
+    private float cooldownTime = 1f;
+
     public abstract GroundPatternSettings GroundPattern { get; }
 
     public Color PatternColor
@@ -20,6 +24,11 @@ public abstract class Ability : ScriptableObject
     public float ChargeTime
     {
         get { return Mathf.Max(0f, chargeTime); }
+    }
+
+    public float CooldownTime
+    {
+        get { return Mathf.Max(0f, cooldownTime); }
     }
 
     public float GetCharge(float elapsedTime)
