@@ -392,6 +392,9 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 1cb422d25d4eff140b5b311d136c60a3, type: 3}
   - {fileID: 8300000, guid: 4e1f0f335dadc7240af57c703fb5c3aa, type: 3}
   soundSliceHit: {fileID: 8300000, guid: 2b9cb381ed227014498774869713b2e3, type: 3}
+  soundAbilityFirst: {fileID: 8300000, guid: e566efb545f440b69fe002dedc8d4a25, type: 3}
+  soundAbilitySecond: {fileID: 8300000, guid: c1105fb59442415f9633d27c252d58b5, type: 3}
+  soundAbilityThird: {fileID: 8300000, guid: 79ea5077956a4ded81eb7f742cae48f4, type: 3}
   drawDebugHitbox: 1
 --- !u!114 &365477576951578171
 MonoBehaviour:

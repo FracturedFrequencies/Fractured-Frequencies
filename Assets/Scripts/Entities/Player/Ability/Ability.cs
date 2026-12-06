@@ -14,7 +14,15 @@ public abstract class Ability : ScriptableObject
     [SerializeField]
     private float cooldownTime = 1f;
 
+    [SerializeField]
+    private AudioClip activationSound;
+
     public abstract GroundPatternSettings GroundPattern { get; }
+
+    public AudioClip ActivationSound
+    {
+        get { return activationSound; }
+    }
 
     public Color PatternColor
     {
