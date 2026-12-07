@@ -38,6 +38,7 @@ public class DamageAbility : Ability
         Vector3 areaOrigin,
         float charge)
     {
+        ScreenShake.Instance.Shake(0.15f, 0.5f);
         target.TakeDamage(Mathf.RoundToInt(damage * charge), areaOrigin, 0);
     }
 }
