@@ -176,7 +176,9 @@ Shader "FracturedFrequencies/Grass"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/Art/Shaders/PlayerGlow.hlsl"
 
             half4 GrassFragment(Varyings input) : SV_Target
             {
@@ -200,7 +202,7 @@ Shader "FracturedFrequencies/Grass"
                 albedo *= 1.0 - across * across * _EdgeDarkening;
 
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
-                Light mainLight = GetMainLight(shadowCoord);
+                Light mainLight = GetMainLight(shadowCoord, input.positionWS, half4(1, 1, 1, 1)); // includes cloud shadows (light cookie)
                 half shadow = lerp(1.0, mainLight.shadowAttenuation, 0.85);
                 half3 up = half3(0, 1, 0);
                 // Wrapped, low-contrast diffuse for a soft, velvety look
@@ -215,6 +217,8 @@ Shader "FracturedFrequencies/Grass"
                 // Wind sheen: bright, smooth bands that roll over the tips with the gusts
                 half sheen = smoothstep(0.35, 0.9, gust) * t * (1.0 - trampled);
                 color += _SheenColor.rgb * mainLight.color * sheen * _SheenStrength * lerp(0.35, 1.0, shadow);
+                // Warm glow around the player (PlayerGlow.cs), strongest on the blade tips
+                color += (albedo + 0.1) * PlayerGlow(input.positionWS) * (0.5 + 0.5 * t);
                 color = MixFog(color, input.fogFactor);
                 return half4(color, 1);
             }

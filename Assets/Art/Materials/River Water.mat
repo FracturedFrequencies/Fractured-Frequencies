@@ -26,14 +26,14 @@ Material:
     m_Ints: []
     m_Floats:
     - _DepthDistance: 1.5
-    - _FlowSpeed: 0.6
+    - _FlowSpeed: 0.8
     - _FoamDistance: 0.4
     - _Glint: 1.2
     - _NormalStrength: 0.6
-    - _RippleScale: 0.9
-    - _RippleStrength: 0.55
-    - _RippleWarp: 1.2
-    - _RippleWidth: 0.12
+    - _RippleScale: 0.5
+    - _RippleStrength: 0.5
+    - _RippleWarp: 0.4
+    - _RippleWidth: 0.08
     - _WaveHeight: 0.04
     m_Colors:
     - _DeepColor: {r: 0.20423527, g: 0.3063529, b: 0.32094115, a: 1}

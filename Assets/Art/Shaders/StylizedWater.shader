@@ -52,9 +52,11 @@ Shader "FracturedFrequencies/StylizedWater"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Assets/Art/Shaders/PlayerGlow.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _ShallowColor;
@@ -201,7 +203,7 @@ Shader "FracturedFrequencies/StylizedWater"
                 color = lerp(color, _FoamColor.rgb, foam);
 
                 // --- Light
-                Light mainLight = GetMainLight(TransformWorldToShadowCoord(positionWS));
+                Light mainLight = GetMainLight(TransformWorldToShadowCoord(positionWS), positionWS, half4(1, 1, 1, 1));
                 half shadow = lerp(1.0, mainLight.shadowAttenuation, 0.8);
                 half3 viewDir = SafeNormalize(GetWorldSpaceViewDir(positionWS));
                 half ndl = saturate(dot(normalWS, mainLight.direction)) * 0.5 + 0.5;
@@ -214,6 +216,8 @@ Shader "FracturedFrequencies/StylizedWater"
                 half glint = smoothstep(0.985, 0.995, saturate(dot(normalWS, halfDir)));
                 lit += mainLight.color * glint * _Glint * shadow * (1.0 - foam);
 
+                // Warm glow around the player (PlayerGlow.cs)
+                lit += (color + 0.1) * PlayerGlow(positionWS) * 0.8;
                 lit = MixFog(lit, input.fogFactor);
                 return half4(lit, 1.0);
             }

@@ -23,7 +23,7 @@ RenderSettings:
   m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
-  m_AmbientIntensity: 1
+  m_AmbientIntensity: 0.75
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 137574}
   - component: {fileID: 137573}
+  - component: {fileID: 137575}
   m_Layer: 0
   m_Name: Grass Field
   m_TagString: Untagged
@@ -196,6 +197,36 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &137575
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7723a2b1ab5779e418f183055eebbc12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrassCritters
+  butterflyShader: {fileID: 4800000, guid: c1cc3be031e152e4a945b115f22c0156, type: 3}
+  butterflyCount: 24
+  butterflyRadius: 22
+  butterflySize: 0.32
+  butterflySpeed: 1.6
+  fleeDistance: 2.5
+  butterflyColors:
+  - {r: 1, g: 0.97, b: 0.88, a: 1}
+  - {r: 1, g: 0.86, b: 0.35, a: 1}
+  - {r: 0.62, g: 0.82, b: 1, a: 1}
+  - {r: 1, g: 0.62, b: 0.78, a: 1}
+  - {r: 1, g: 0.6, b: 0.3, a: 1}
+  bugShader: {fileID: 4800000, guid: bf42daf0d64c93340a37a2c60b767305, type: 3}
+  bugsPerSecond: 30
+  bugRadius: 18
+  bugSize: 0.09
+  bugColor: {r: 1, g: 0.92, b: 0.62, a: 1}
+  bugGlow: 1.6
 --- !u!1001 &107254210
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -366,6 +397,7 @@ GameObject:
   - component: {fileID: 665805607}
   - component: {fileID: 665805606}
   - component: {fileID: 665805605}
+  - component: {fileID: 665805608}
   m_Layer: 0
   m_Name: Sun
   m_TagString: Untagged
@@ -388,7 +420,7 @@ MonoBehaviour:
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
   m_CustomShadowLayers: 0
-  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieSize: {x: 70, y: 70}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
   m_RenderingLayersMask:
@@ -444,7 +476,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: b6500d147da293746aec20e401826aa5, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -482,6 +514,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &665805608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 665805604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dade912b06fd7384dad69d42b6bcafc1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightFlow
+  moveSun: 1
+  swingDegrees: 40
+  heightDegrees: 12
+  swingPeriod: 45
+  breathe: 1
+  intensityVariation: 0.15
+  warmTint: {r: 1, g: 0.88, b: 0.74, a: 1}
+  coolTint: {r: 0.88, g: 0.94, b: 1, a: 1}
+  breathingPeriod: 20
+  cloudTexture: {fileID: 2800000, guid: b6500d147da293746aec20e401826aa5, type: 3}
+  cloudSize: 70
+  cloudWind: {x: 1.6, y: 0.7}
 --- !u!1001 &877884022
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1536,6 +1592,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 875066690593147449, guid: d3e6387b3902c5e449e521f25dc8ce25, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4094984a3191dc349b351c54d3d76233, type: 2}
     - target: {fileID: 879075080336474783, guid: d3e6387b3902c5e449e521f25dc8ce25, type: 3}
       propertyPath: m_Layer
       value: 3
@@ -2491,6 +2551,10 @@ PrefabInstance:
     - target: {fileID: 1918712951749106426, guid: d3e6387b3902c5e449e521f25dc8ce25, type: 3}
       propertyPath: m_Layer
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1929059161938890545, guid: d3e6387b3902c5e449e521f25dc8ce25, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1937080526072893363, guid: d3e6387b3902c5e449e521f25dc8ce25, type: 3}
       propertyPath: m_Layer

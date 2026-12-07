@@ -27,6 +27,7 @@ Shader "FracturedFrequencies/Butterfly"
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fog
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -78,7 +79,7 @@ Shader "FracturedFrequencies/Butterfly"
                 half3 albedo = lerp(_Color.rgb, _Color.rgb * _EdgeColor.rgb, edge);
                 albedo = lerp(albedo * 0.3, albedo, smoothstep(0.02, 0.08, input.uv.x));
 
-                Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+                Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS), input.positionWS, half4(1, 1, 1, 1));
                 half3 light = SampleSH(half3(0, 1, 0)) + mainLight.color * (0.55 + 0.45 * mainLight.shadowAttenuation);
                 half3 color = MixFog(albedo * light, input.fogFactor);
                 return half4(color, 1);
