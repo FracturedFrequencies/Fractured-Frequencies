@@ -127,6 +127,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 365477576951578171, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
+      propertyPath: soundDeath
+      value: 
+      objectReference: {fileID: 8300000, guid: a1a7a7f7a23f6f044a14cca3135485c4, type: 3}
+    - target: {fileID: 365477576951578171, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
+      propertyPath: soundDamage
+      value: 
+      objectReference: {fileID: 8300000, guid: 8f82c83938cf29b4ca7e9318527ce74d, type: 3}
     - target: {fileID: 963596323650481145, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.2
@@ -413,6 +421,10 @@ PrefabInstance:
       propertyPath: target
       value: 
       objectReference: {fileID: 1768459120}
+    - target: {fileID: 3287751027752791866, guid: 0f7982668845f4e4fb231d279562ca75, type: 3}
+      propertyPath: offset.z
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 4554259864198570687, guid: 0f7982668845f4e4fb231d279562ca75, type: 3}
       propertyPath: m_Name
       value: CameraHolder
@@ -462,6 +474,85 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0f7982668845f4e4fb231d279562ca75, type: 3}
+--- !u!1 &1191750991
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1191750993}
+  - component: {fileID: 1191750992}
+  m_Layer: 0
+  m_Name: Swarm
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1191750992
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1191750991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5c0ff4a01dda43c69919ee01ab3b4bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SwarmGroup
+  memberPrefab: {fileID: 2121564894380190152, guid: 1a664c6698df24ba1a458f8af9b74468, type: 3}
+  count: 80
+  memberHealth: 25
+  memberScale: 1.5
+  triggerRadius: 18
+  leaveRadius: 20
+  groundRadius: 7.5
+  groundHeight: 0.35
+  hopHeight: 0.8
+  hopTime: 0.4
+  hopDistance: 1.2
+  hopPause: {x: 0.2, y: 0.5}
+  patternRadius: 5.5
+  chladniN: 1
+  chladniM: 3
+  chladniA: 1
+  chladniB: -1
+  patternSpin: 0
+  formTime: 1
+  formHopPause: {x: 0.02, y: 0.15}
+  attackInterval: 2.5
+  flashTime: 2
+  flashColor: {r: 0.6808473, g: 0.9433962, b: 0.82237244, a: 1}
+  flashRate: 12
+  fireSpread: 1
+  missileSpeed: 8
+  missileTurn: 240
+  launchUp: 0.8
+  missileLife: 4
+  missileSize: 0.15
+  trailTime: 0.25
+  missileColor: {r: 0.08770915, g: 0.254717, b: 0.20365205, a: 1}
+  missileDamage: 1
+  knockback: 0.02
+  debugHits: 0
+--- !u!4 &1191750993
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1191750991}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -2.44, y: 0.4, z: 36.84}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1438199011
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9056,3 +9147,4 @@ SceneRoots:
   - {fileID: 1590551058}
   - {fileID: 576582716}
   - {fileID: 519564498}
+  - {fileID: 1191750993}
