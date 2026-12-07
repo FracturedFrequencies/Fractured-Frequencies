@@ -13,8 +13,9 @@ public abstract class Entity : MonoBehaviour
     private Color[][] flashOriginalColors;
     [SerializeField] private AudioClip soundDamage;
     [SerializeField] private AudioClip soundDeath;
+    [SerializeField] private ParticleSystem deathParticlePrefab;
 
-    public void TakeDamage(int damage, Vector3 origin, float knockbackMultiplier)
+    public virtual void TakeDamage(int damage, Vector3 origin, float knockbackMultiplier)
     {
         // Damage
         Attributes.health -= damage;
@@ -45,7 +46,7 @@ public abstract class Entity : MonoBehaviour
         // Death check
         if (Attributes.health <= 0)
         {
-            Die();
+            Die(origin);
         }
     }
 
@@ -159,11 +160,24 @@ public abstract class Entity : MonoBehaviour
         }
     }
 
-    private void Die()
+    private void Die(Vector3 damageOrigin)
     {
         SoundManager.Instance.PlaySound(
             soundDeath,
             transform, 1f, 0.9f, 1.1f);
+        if (deathParticlePrefab != null)
+        {
+            Vector3 particleDirection = transform.position - damageOrigin;
+            Quaternion particleRotation = particleDirection.sqrMagnitude > Mathf.Epsilon
+                ? Quaternion.LookRotation(particleDirection)
+                : transform.rotation;
+            ParticleSystem deathParticle = Instantiate(
+                deathParticlePrefab,
+                transform.position,
+                particleRotation);
+            deathParticle.Play();
+        }
+
         Debug.Log("Entity has died.");
         Destroy(gameObject);
     }

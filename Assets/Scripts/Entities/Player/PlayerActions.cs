@@ -13,6 +13,8 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private GameObject sparkParticlePrefab;
 
     private readonly List<bool> actionQueue = new List<bool>();
+    private readonly Dictionary<Ability, float> abilityCooldowns =
+        new Dictionary<Ability, float>();
     private GroundPattern previewPattern;
     private Ability previewAbility;
     private Ability invalidPreviewAbility;
@@ -31,6 +33,8 @@ public class PlayerActions : MonoBehaviour
     private Color indicatorPatternColor;
     private bool hasIndicatorPatternColor;
     [SerializeField] private float actionTimer = 0.5f;
+    [Min(0f)]
+    [SerializeField] private float sliceCooldown = 0.25f;
     [SerializeField] private int sliceDamage = 25;
     [SerializeField] private float sliceLength = 5f;
     [SerializeField] private float sliceWidth = 2f;
@@ -41,6 +45,10 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private AudioClip soundSlice;
     [SerializeField] private AudioClip[] soundSliceRing;
     [SerializeField] private AudioClip soundSliceHit;
+    [Header("Ability Selection Sounds")]
+    [SerializeField] private AudioClip soundAbilityFirst;
+    [SerializeField] private AudioClip soundAbilitySecond;
+    [SerializeField] private AudioClip soundAbilityThird;
     [SerializeField] private bool drawDebugHitbox = true;
 
 
@@ -123,6 +131,7 @@ public class PlayerActions : MonoBehaviour
                 abilityComboButtonReleased = false;
             }
 
+            PlayAbilitySelectionSound(isLeftClick);
             lastActionTime = Time.time;
             actionQueue.Add(isLeftClick);
             if (actionQueue.Count == 3)
@@ -136,6 +145,57 @@ public class PlayerActions : MonoBehaviour
         {
             abilityComboButtonReleased = true;
         }
+    }
+
+    private void PlayAbilitySelectionSound(bool isLeftClick)
+    {
+        AudioClip clip = null;
+        int selectionStep = 0;
+        if (actionQueue.Count == 0)
+        {
+            if (!isLeftClick)
+            {
+                clip = soundAbilityFirst;
+                selectionStep = 1;
+            }
+        }
+        else if (!actionQueue[0])
+        {
+            if (actionQueue.Count == 1)
+            {
+                clip = soundAbilitySecond;
+                selectionStep = 2;
+            }
+            else if (actionQueue.Count == 2)
+            {
+                clip = soundAbilityThird;
+                selectionStep = 3;
+            }
+        }
+
+        if (selectionStep == 0)
+        {
+            return;
+        }
+
+        if (clip == null)
+        {
+            Debug.LogWarning(
+                "PlayerActions has no sound assigned for ability selection click "
+                    + selectionStep + ".",
+                this);
+            return;
+        }
+
+        if (SoundManager.Instance == null)
+        {
+            Debug.LogError(
+                "PlayerActions cannot play an ability selection sound without a SoundManager.",
+                this);
+            return;
+        }
+
+        SoundManager.Instance.PlaySound(clip, transform, 0.5f, 0.9f, 1.1f);
     }
 
     private void ConsumeActions()
@@ -182,10 +242,57 @@ public class PlayerActions : MonoBehaviour
 
         if (actionQueue[1] && actionQueue[2])
         {
-            return 4;
+            return 1;
         }
 
-        return 1;
+        return 4;
+    }
+
+    public Ability GetAbilityInSlot(int slotIndex)
+    {
+        return GetAbility(slotIndex + 1);
+    }
+
+    public float GetAbilityCooldownProgress(int slotIndex)
+    {
+        Ability ability = GetAbilityInSlot(slotIndex);
+        if (ability == null || ability.CooldownTime <= 0f)
+        {
+            return 1f;
+        }
+
+        if (!abilityCooldowns.TryGetValue(ability, out float nextAvailableTime)
+            || Time.time >= nextAvailableTime)
+        {
+            return 1f;
+        }
+
+        return Mathf.Clamp01(
+            1f - (nextAvailableTime - Time.time) / ability.CooldownTime);
+    }
+
+    public bool IsAbilitySlotReachable(int slotIndex)
+    {
+        if (slotIndex < 0 || slotIndex >= 4
+            || actionQueue.Count == 0
+            || actionQueue[0])
+        {
+            return false;
+        }
+
+        if (actionQueue.Count == 1)
+        {
+            return true;
+        }
+
+        if (actionQueue.Count == 2)
+        {
+            return actionQueue[1]
+                ? slotIndex < 2
+                : slotIndex >= 2;
+        }
+
+        return slotIndex == GetComboAbilityNumber() - 1;
     }
 
     private void ActivateAbility(int abilityNumber)
@@ -196,6 +303,12 @@ public class PlayerActions : MonoBehaviour
             Debug.LogWarning(
                 "Ability slot " + abilityNumber + " has no ability assigned.",
                 this);
+            return;
+        }
+
+        if (abilityCooldowns.TryGetValue(ability, out float nextAvailableTime)
+            && Time.time < nextAvailableTime)
+        {
             return;
         }
 
@@ -215,6 +328,29 @@ public class PlayerActions : MonoBehaviour
             previewPattern.GetEntitiesInside(),
             previewPattern.Center,
             ability.GetCharge(Time.time - previewChargeStartedAt));
+        PlayAbilityActivationSound(ability);
+        abilityCooldowns[ability] = Time.time + ability.CooldownTime;
+    }
+
+    private void PlayAbilityActivationSound(Ability ability)
+    {
+        if (ability.ActivationSound == null)
+        {
+            Debug.LogWarning(
+                "Ability " + ability.name + " has no activation sound assigned.",
+                ability);
+            return;
+        }
+
+        if (SoundManager.Instance == null)
+        {
+            Debug.LogError(
+                "PlayerActions cannot play an ability sound without a SoundManager.",
+                this);
+            return;
+        }
+
+        SoundManager.Instance.PlaySound(ability.ActivationSound, transform, 1f, 0.9f, 1.1f);
     }
 
     private void UpdateAbilityPreview()
@@ -587,7 +723,11 @@ public class PlayerActions : MonoBehaviour
     {
         if (chargingSparkSystem != null)
         {
-            Destroy(chargingSparkSystem.gameObject);
+            ParticleSystem.MainModule main = chargingSparkSystem.main;
+            main.stopAction = ParticleSystemStopAction.Destroy;
+            chargingSparkSystem.Stop(
+                true,
+                ParticleSystemStopBehavior.StopEmitting);
         }
 
         chargingSparkSystem = null;
@@ -642,6 +782,11 @@ public class PlayerActions : MonoBehaviour
 
     private void SliceAttack()
     {
+        if (Time.time - lastSliceAttackTime < Mathf.Max(0f, sliceCooldown))
+        {
+            return;
+        }
+
         lastSliceAttackTime = Time.time;
 
         SoundManager.Instance.PlaySound(
@@ -658,10 +803,10 @@ public class PlayerActions : MonoBehaviour
         GetSliceAttackSettings(
             out float tiltAngle,
             out float attackWidth,
-            out float widthMultiplier);        
-        
+            out float widthMultiplier);
+
         SliceStarted?.Invoke(tiltAngle);
-        
+
         InstantiateSlice(tiltAngle, widthMultiplier);
         ApplySliceDamage(attackWidth);
     }

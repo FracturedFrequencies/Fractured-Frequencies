@@ -9,6 +9,7 @@ namespace FracturedFrequencies.Inventory.UI {
         private const int Size = 128;
 
         private static Sprite circle, ring, softGlow, vignette, fadeLine, roundedRect;
+        private static Sprite diamond;
 
         /// <summary>Filled, anti-aliased circle.</summary>
         public static Sprite Circle => circle != null ? circle : circle = Disc(0f, "UI Circle");
@@ -28,6 +29,8 @@ namespace FracturedFrequencies.Inventory.UI {
         public static Sprite FadeLine => fadeLine != null ? fadeLine : fadeLine = MakeFadeLine();
         /// <summary>Kept for compatibility: a 9-sliced rounded rectangle.</summary>
         public static Sprite RoundedRect => roundedRect != null ? roundedRect : roundedRect = MakeRoundedRect();
+        /// <summary>Filled diamond for cooldown indicators.</summary>
+        public static Sprite Diamond => diamond != null ? diamond : diamond = MakeDiamond();
 
         private static Sprite Disc(float thickness, string name) {
             var tex = NewTexture(name, Size, Size);
@@ -85,6 +88,21 @@ namespace FracturedFrequencies.Inventory.UI {
                 }
             }
             return Finish(tex, px, new Vector4(radius, radius, radius, radius));
+        }
+
+        private static Sprite MakeDiamond() {
+            var tex = NewTexture("UI Diamond", Size, Size);
+            var px = new Color32[Size * Size];
+            float half = Size * 0.5f;
+            for (int y = 0; y < Size; y++) {
+                for (int x = 0; x < Size; x++) {
+                    float distance = Mathf.Abs(x + 0.5f - half)
+                        + Mathf.Abs(y + 0.5f - half);
+                    float alpha = Mathf.Clamp01(half + 0.5f - distance);
+                    px[y * Size + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
+                }
+            }
+            return Finish(tex, px, Vector4.zero);
         }
 
         private static Sprite Finish(Texture2D tex, Color32[] px, Vector4 border) {

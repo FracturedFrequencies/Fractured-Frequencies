@@ -1,0 +1,379 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+[RequireComponent(typeof(NavMeshAgent), typeof(CharacterController))]
+public class Spider : Entity
+{
+    private enum State
+    {
+        Patrolling,
+        Chasing,
+        FinishingLastTarget,
+        Lunging
+    }
+
+    [SerializeField] private float gravityMultiplier = 10f;
+    [SerializeField] private float patrolRadius = 8f;
+    [SerializeField] private float patrolPauseMin = 1f;
+    [SerializeField] private float patrolPauseMax = 3f;
+    [SerializeField] private float detectionDistance = 12f;
+    [SerializeField] private float attackRange = 3f;
+    [SerializeField] private float destinationRefreshInterval = 0.25f;
+    [SerializeField] private float navMeshSampleRadius = 2f;
+    [SerializeField] private float lungeSpeed = 10f;
+    [SerializeField] private float lungeDistance = 8f;
+    [SerializeField] private float lungeCooldown = 1f;
+    [SerializeField] private Vector3 damageColliderOffset = new Vector3(0f, 1f, 0.8f);
+    [SerializeField] private float damageColliderRadius = 0.5f;
+    [SerializeField] private int attackDamage = 10;
+    [SerializeField] private float attackKnockback = 1f;
+    [SerializeField] private float patrolArrivalDistance = 0.5f;
+
+    private NavMeshAgent agent;
+    private CharacterController characterController;
+    private SphereCollider damageCollider;
+    private Transform player;
+    private Entity playerEntity;
+    private State state;
+    private float normalSpeed;
+    private float gravity;
+    private float nextDestinationUpdate;
+    private float nextLungeTime;
+    private float nextPatrolMoveTime;
+    private bool hasPatrolDestination;
+    private bool hasDamagedPlayer;
+
+    private const float GravityAcceleration = -9.81f;
+
+    private void Awake()
+    {
+        Attributes = new Attributes(100);
+        agent = GetComponent<NavMeshAgent>();
+        characterController = GetComponent<CharacterController>();
+        agent.updatePosition = false;
+        agent.updateRotation = false;
+        normalSpeed = agent.speed;
+
+        GameObject damageColliderObject = new GameObject("Lunge Damage Sphere");
+        damageColliderObject.transform.SetParent(transform, false);
+        damageColliderObject.transform.localPosition = damageColliderOffset;
+        damageCollider = damageColliderObject.AddComponent<SphereCollider>();
+        damageCollider.isTrigger = true;
+        damageCollider.radius = damageColliderRadius;
+        damageCollider.enabled = false;
+    }
+
+    private void Start()
+    {
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+        if (playerObject == null)
+        {
+            Debug.LogError("Spider could not find a GameObject tagged Player.", this);
+            enabled = false;
+            return;
+        }
+
+        player = playerObject.transform;
+        playerEntity = playerObject.GetComponent<Entity>();
+        if (playerEntity == null)
+        {
+            Debug.LogError("Spider's Player-tagged GameObject must have an Entity component.", this);
+            enabled = false;
+            return;
+        }
+
+        nextPatrolMoveTime = Time.time + Random.Range(patrolPauseMin, patrolPauseMax);
+    }
+
+    public override void TakeDamage(int damage, Vector3 origin, float knockbackMultiplier)
+    {
+        if (state == State.Lunging)
+        {
+            EndLunge();
+            if (agent.isOnNavMesh)
+            {
+                agent.ResetPath();
+            }
+        }
+
+        base.TakeDamage(damage, origin, knockbackMultiplier);
+    }
+
+    private void OnDisable()
+    {
+        if (damageCollider != null)
+        {
+            damageCollider.enabled = false;
+        }
+    }
+
+    private void Update()
+    {
+        bool isOnNavMesh = agent.isOnNavMesh;
+        if (isOnNavMesh && player != null)
+        {
+            UpdateBehavior();
+        }
+
+        Vector3 movement = isOnNavMesh ? agent.desiredVelocity : Vector3.zero;
+        Vector3 facingDirection = new Vector3(movement.x, 0f, movement.z);
+        if (facingDirection.sqrMagnitude > 0f)
+        {
+            transform.rotation = Quaternion.LookRotation(facingDirection);
+        }
+
+        if (characterController.isGrounded && gravity < 0f)
+        {
+            gravity = 0f;
+        }
+        else
+        {
+            gravity += GravityAcceleration * gravityMultiplier * Time.deltaTime;
+        }
+
+        movement.y = gravity;
+        characterController.Move(movement * Time.deltaTime);
+
+        if (isOnNavMesh)
+        {
+            agent.nextPosition = transform.position;
+        }
+    }
+
+    private void UpdateBehavior()
+    {
+        float playerDistance = HorizontalDistance(transform.position, player.position);
+
+        switch (state)
+        {
+            case State.Patrolling:
+                if (playerDistance <= detectionDistance)
+                {
+                    if (playerDistance <= attackRange && Time.time >= nextLungeTime)
+                    {
+                        BeginLunge();
+                    }
+                    else
+                    {
+                        BeginChasing();
+                    }
+                }
+                else
+                {
+                    UpdatePatrol();
+                }
+                break;
+
+            case State.Chasing:
+                if (playerDistance > detectionDistance)
+                {
+                    state = State.FinishingLastTarget;
+                }
+                else if (playerDistance <= attackRange)
+                {
+                    if (Time.time >= nextLungeTime)
+                    {
+                        BeginLunge();
+                    }
+                    else
+                    {
+                        agent.SetDestination(player.position);
+                    }
+                }
+                else
+                {
+                    agent.SetDestination(player.position);
+                }
+                break;
+
+            case State.FinishingLastTarget:
+                UpdateFinishingLastTarget();
+                break;
+
+            case State.Lunging:
+                UpdateLunge();
+                break;
+        }
+    }
+
+    private void UpdateFinishingLastTarget()
+    {
+        if (agent.pathPending)
+        {
+            return;
+        }
+
+        if (!agent.hasPath ||
+            agent.pathStatus == NavMeshPathStatus.PathInvalid ||
+            agent.remainingDistance <= patrolArrivalDistance)
+        {
+            BeginPatrolling();
+        }
+    }
+
+    private void UpdatePatrol()
+    {
+        if (hasPatrolDestination)
+        {
+            if (agent.pathPending || (agent.hasPath && agent.remainingDistance > patrolArrivalDistance))
+            {
+                return;
+            }
+
+            hasPatrolDestination = false;
+            agent.ResetPath();
+            nextPatrolMoveTime = Time.time + Random.Range(patrolPauseMin, patrolPauseMax);
+            return;
+        }
+
+        if (Time.time < nextPatrolMoveTime || Time.time < nextDestinationUpdate)
+        {
+            return;
+        }
+
+        nextDestinationUpdate = Time.time + destinationRefreshInterval;
+        hasPatrolDestination = false;
+        for (int attempt = 0; attempt < 8; attempt++)
+        {
+            Vector2 offset = Random.insideUnitCircle * patrolRadius;
+            Vector3 candidate = transform.position + new Vector3(offset.x, 0f, offset.y);
+            if (TrySampleNavMesh(candidate, out Vector3 patrolPoint) &&
+                agent.SetDestination(patrolPoint))
+            {
+                hasPatrolDestination = true;
+                break;
+            }
+        }
+    }
+
+    private void BeginPatrolling()
+    {
+        state = State.Patrolling;
+        agent.speed = normalSpeed;
+        hasPatrolDestination = false;
+        nextDestinationUpdate = 0f;
+        nextPatrolMoveTime = Time.time + Random.Range(patrolPauseMin, patrolPauseMax);
+        agent.ResetPath();
+    }
+
+    private void BeginChasing()
+    {
+        state = State.Chasing;
+        agent.speed = normalSpeed;
+        hasPatrolDestination = false;
+        agent.SetDestination(player.position);
+    }
+
+    private void BeginLunge()
+    {
+        state = State.Lunging;
+        hasDamagedPlayer = false;
+        damageCollider.enabled = true;
+        agent.speed = lungeSpeed;
+
+        Vector3 lungeDirection = player.position - transform.position;
+        lungeDirection.y = 0f;
+        if (lungeDirection.sqrMagnitude <= Mathf.Epsilon)
+        {
+            lungeDirection = transform.forward;
+            lungeDirection.y = 0f;
+        }
+
+        if (lungeDirection.sqrMagnitude <= Mathf.Epsilon)
+        {
+            lungeDirection = Vector3.forward;
+        }
+
+        Vector3 destination = transform.position +
+            lungeDirection.normalized * Mathf.Max(0f, lungeDistance);
+        agent.SetDestination(destination);
+    }
+
+    private void UpdateLunge()
+    {
+        TryDamagePlayer();
+
+        if (!agent.pathPending &&
+            (!agent.hasPath ||
+             agent.pathStatus == NavMeshPathStatus.PathInvalid ||
+             agent.remainingDistance <= patrolArrivalDistance))
+        {
+            EndLunge();
+        }
+    }
+
+    private void EndLunge()
+    {
+        state = State.Chasing;
+        damageCollider.enabled = false;
+        agent.speed = normalSpeed;
+        nextLungeTime = Time.time + Mathf.Max(0f, lungeCooldown);
+    }
+
+    private void TryDamagePlayer()
+    {
+        if (hasDamagedPlayer)
+        {
+            return;
+        }
+
+        Vector3 scale = damageCollider.transform.lossyScale;
+        float colliderScale = Mathf.Max(
+            Mathf.Abs(scale.x),
+            Mathf.Abs(scale.y),
+            Mathf.Abs(scale.z));
+        Collider[] overlappingColliders = Physics.OverlapSphere(
+            damageCollider.transform.position,
+            damageCollider.radius * colliderScale,
+            Physics.AllLayers,
+            QueryTriggerInteraction.Collide);
+
+        foreach (Collider overlappingCollider in overlappingColliders)
+        {
+            if (overlappingCollider.GetComponentInParent<Entity>() == playerEntity)
+            {
+                hasDamagedPlayer = true;
+                playerEntity.TakeDamage(attackDamage, transform.position, attackKnockback);
+                return;
+            }
+        }
+    }
+
+    private bool TrySampleNavMesh(Vector3 position, out Vector3 sampledPosition)
+    {
+        if (NavMesh.SamplePosition(
+                position,
+                out NavMeshHit hit,
+                navMeshSampleRadius,
+                agent.areaMask))
+        {
+            sampledPosition = hit.position;
+            return true;
+        }
+
+        sampledPosition = position;
+        return false;
+    }
+
+    private static float HorizontalDistance(Vector3 first, Vector3 second)
+    {
+        first.y = 0f;
+        second.y = 0f;
+        return Vector3.Distance(first, second);
+    }
+
+    private void OnDrawGizmos()
+    {
+        Color previousColor = Gizmos.color;
+        Gizmos.color = Color.red;
+        Vector3 scale = transform.lossyScale;
+        float radiusScale = Mathf.Max(
+            Mathf.Abs(scale.x),
+            Mathf.Abs(scale.y),
+            Mathf.Abs(scale.z));
+        Gizmos.DrawWireSphere(
+            transform.TransformPoint(damageColliderOffset),
+            damageColliderRadius * radiusScale);
+        Gizmos.color = previousColor;
+    }
+}
