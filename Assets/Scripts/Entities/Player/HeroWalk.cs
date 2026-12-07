@@ -103,10 +103,11 @@ public class HeroWalk : MonoBehaviour
         bool grounded = !controller || controller.isGrounded;
 
 
-            // turn the model (not the Player) towards the mouse, or towards the walking direction
+        // turn the model (not the Player) towards the mouse, or towards the walking direction
         Vector3 faceDir = Vector3.zero;
         aimTimer -= Time.deltaTime;
-        if (faceMouse && aimTimer > 0f && Mouse.current != null)        {
+        if (faceMouse && aimTimer > 0f && Mouse.current != null)
+        {
             if (!cam) cam = Camera.main;
             if (cam)
             {
@@ -115,7 +116,7 @@ public class HeroWalk : MonoBehaviour
                 if (ground.Raycast(ray, out float dist)) faceDir = ray.GetPoint(dist) - transform.position;
             }
         }
-        else if (faceMovement && Mathf.Abs(v.y) < 0.5f && speed > 0.2f) faceDir = v;   // no turning while jumping / falling
+        else if (faceMovement && MoveKeyHeld() && Mathf.Abs(v.y) < 0.5f && speed > 0.2f) faceDir = v;   // no turning while jumping / falling
         faceDir.y = 0f;
         if (faceDir.sqrMagnitude > 0.01f)
         {
@@ -175,5 +176,16 @@ public class HeroWalk : MonoBehaviour
         if (!bone) return;
         Quaternion parentRot = bone.parent ? bone.parent.rotation : Quaternion.identity;
         bone.rotation = Quaternion.AngleAxis(angle, worldAxis) * parentRot * rest;
+    }
+
+    // only turn towards the movement when the player is actually steering
+    // (knockback also moves the controller, but should not turn the hero)
+    private static bool MoveKeyHeld()
+    {
+        var k = Keyboard.current;
+        if (k == null) return true;
+        return k.wKey.isPressed || k.aKey.isPressed || k.sKey.isPressed || k.dKey.isPressed
+            || k.upArrowKey.isPressed || k.downArrowKey.isPressed
+            || k.leftArrowKey.isPressed || k.rightArrowKey.isPressed;
     }
 }

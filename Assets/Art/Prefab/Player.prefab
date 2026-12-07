@@ -407,8 +407,8 @@ MonoBehaviour:
   knockbackForce: 15
   knockbackDuration: 0.5
   flashDuration: 0.05
-  soundDamage: {fileID: 0}
-  soundDeath: {fileID: 0}
+  soundDamage: {fileID: 8300000, guid: 8f82c83938cf29b4ca7e9318527ce74d, type: 3}
+  soundDeath: {fileID: 8300000, guid: a1a7a7f7a23f6f044a14cca3135485c4, type: 3}
 --- !u!1001 &4686081015824041628
 PrefabInstance:
   m_ObjectHideFlags: 0

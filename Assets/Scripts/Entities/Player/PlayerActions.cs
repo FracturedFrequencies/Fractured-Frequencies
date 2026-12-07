@@ -788,6 +788,15 @@ public class PlayerActions : MonoBehaviour
             return false;
         }
 
+
+
+                // before the game window has the mouse, its position is (0,0) = screen corner:
+        // don't turn the player towards that corner at the start
+        if (!Application.isFocused || Mouse.current.position.ReadValue() == Vector2.zero)
+        {
+            return false;
+        }
+
         if (!TryGetMouseGroundPoint(out Vector3 aimPoint))
         {
             return false;

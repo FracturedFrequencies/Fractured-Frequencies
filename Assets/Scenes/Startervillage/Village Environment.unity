@@ -127,14 +127,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 365477576951578171, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
-      propertyPath: soundDeath
-      value: 
-      objectReference: {fileID: 8300000, guid: a1a7a7f7a23f6f044a14cca3135485c4, type: 3}
-    - target: {fileID: 365477576951578171, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
-      propertyPath: soundDamage
-      value: 
-      objectReference: {fileID: 8300000, guid: 8f82c83938cf29b4ca7e9318527ce74d, type: 3}
     - target: {fileID: 963596323650481145, guid: 4b09472cb27661b4d87e9bbe5d2d731c, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.2
@@ -423,7 +415,7 @@ PrefabInstance:
       objectReference: {fileID: 1768459120}
     - target: {fileID: 3287751027752791866, guid: 0f7982668845f4e4fb231d279562ca75, type: 3}
       propertyPath: offset.z
-      value: 8
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4554259864198570687, guid: 0f7982668845f4e4fb231d279562ca75, type: 3}
       propertyPath: m_Name
@@ -535,7 +527,7 @@ MonoBehaviour:
   missileSize: 0.15
   trailTime: 0.25
   missileColor: {r: 0.08770915, g: 0.254717, b: 0.20365205, a: 1}
-  missileDamage: 1
+  missileDamage: 0
   knockback: 0.02
   debugHits: 0
 --- !u!4 &1191750993
