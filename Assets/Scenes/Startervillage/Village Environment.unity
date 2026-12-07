@@ -119,6 +119,83 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &137572
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 137574}
+  - component: {fileID: 137573}
+  m_Layer: 0
+  m_Name: Grass Field
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &137573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edae230173ebafe4f80e448cae7fbce3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrassField
+  groundMaterials:
+  - {fileID: 2100000, guid: b007bb9ff961c3545a212c9a2989b142, type: 2}
+  density: 16
+  minUpNormal: 0.7
+  obstacleClearance: 0.6
+  chunkSize: 8
+  maxInstances: 1000000
+  limitToArea: 1
+  areaSize: {x: 120, y: 60, z: 120}
+  seed: 1234
+  bakedData: {fileID: 4900000, guid: 047e39afd02a83e4e94587c32ba2d2d5, type: 3}
+  grassMaterial: {fileID: 2100000, guid: 1984c0762657bef419c3fd0ce132def4, type: 2}
+  bladeHeight: 0.45
+  bladeWidth: 0.08
+  heightVariation: 0.35
+  bladesPerClump: 5
+  clumpRadius: 0.18
+  bladeTilt: 22
+  fullDensityDistance: 35
+  cullDistance: 110
+  farDensity: 0.25
+  receiveShadows: 1
+  windDirection: {x: 1, y: 0.35}
+  windStrength: 0.22
+  windSpeed: 2.2
+  gustScale: 0.035
+  flutter: 0.03
+  pushStrength: 1.2
+  trampleStrength: 1.2
+  trampleRecoverTime: 6
+  trampleCellSize: 0.25
+  trampleShader: {fileID: 4800000, guid: 86493241d8491814db9252820e0a5cc1, type: 3}
+  autoAddInteractorToPlayer: 1
+--- !u!4 &137574
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137572}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.2, y: 1.05, z: -25.65}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &107254210
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3465,6 +3542,10 @@ PrefabInstance:
     - target: {fileID: 3023308031310936367, guid: d3e6387b3902c5e449e521f25dc8ce25, type: 3}
       propertyPath: m_Layer
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3023308031310936367, guid: d3e6387b3902c5e449e521f25dc8ce25, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3023860671738780474, guid: d3e6387b3902c5e449e521f25dc8ce25, type: 3}
       propertyPath: m_Layer
@@ -7586,6 +7667,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 7632019534082801347, guid: d3e6387b3902c5e449e521f25dc8ce25, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7632049207354835424, guid: d3e6387b3902c5e449e521f25dc8ce25, type: 3}
       propertyPath: m_Layer
       value: 3
@@ -9139,4 +9224,4 @@ SceneRoots:
   - {fileID: 1590551058}
   - {fileID: 576582716}
   - {fileID: 519564498}
-  - {fileID: 1191750993}
+  - {fileID: 137574}
