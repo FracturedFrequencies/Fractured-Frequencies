@@ -48,7 +48,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6610017366255255184}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -350,7 +350,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 554e62d16cdd3f64b937beff22699e6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  speed: 8
+  speed: 6
   speedSmoothing: 0.1
   jumpForce: 30
   gravityMultiplier: 10
@@ -370,13 +370,13 @@ MonoBehaviour:
   abilities:
   - {fileID: 11400000, guid: 7192b52923bb1684c83c82e87266931d, type: 2}
   - {fileID: 11400000, guid: 86b3d4f51a024d0f9f8c23e7a64b1d52, type: 2}
-  - {fileID: 11400000, guid: 7192b52923bb1684c83c82e87266931d, type: 2}
-  - {fileID: 11400000, guid: 7192b52923bb1684c83c82e87266931d, type: 2}
+  - {fileID: 11400000, guid: 1fb86ab6bc778894cacda76aa4ecba9f, type: 2}
+  - {fileID: 11400000, guid: b3d59d645da8c64429e529cc643c43cd, type: 2}
   patternHeight: 0.01
   patternIndicatorPrefab: {fileID: 923461182028793110, guid: 2d7aa4bc54819a04fa9ce8d3b81d54ff, type: 3}
   sparkParticlePrefab: {fileID: 59774504336810707, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
   actionTimer: 0.5
-  sliceCooldown: 0.5
+  sliceCooldown: 0.25
   sliceDamage: 25
   sliceLength: 5
   sliceWidth: 2
@@ -408,12 +408,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9e6302baba8ffe4ea2eb68a6b8967a8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
-  knockbackForce: 15
-  knockbackDuration: 0.5
+  knockbackForce: 10
+  knockbackDuration: 0.25
   flashDuration: 0.05
-  soundDamage: {fileID: 0}
-  soundDeath: {fileID: 0}
-  deathParticlePrefab: {fileID: 8587911186556304948, guid: 3d4fb0919c8a1664caea5dc80659d81d, type: 3}
+  soundDamage: {fileID: 8300000, guid: 8f82c83938cf29b4ca7e9318527ce74d, type: 3}
+  soundDeath: {fileID: 8300000, guid: a1a7a7f7a23f6f044a14cca3135485c4, type: 3}
+  deathParticlePrefab: {fileID: 1757018627862359233, guid: 0f0e9e9d1c235da47bb10d9dfd0ac5a7, type: 3}
 --- !u!1001 &265493152248801599
 PrefabInstance:
   m_ObjectHideFlags: 0

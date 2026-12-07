@@ -202,7 +202,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LookAt
   target: {fileID: 0}
   smoothTime: 2
-  offset: {x: 0, y: 0, z: -2}
+  offset: {x: 0, y: 0, z: -1}
 --- !u!114 &4156650626634445994
 MonoBehaviour:
   m_ObjectHideFlags: 0
