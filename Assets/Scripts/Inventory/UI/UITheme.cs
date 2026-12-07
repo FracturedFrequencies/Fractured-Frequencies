@@ -16,6 +16,12 @@ namespace FracturedFrequencies.Inventory.UI {
 
         public static Color A(Color c, float alpha) => new Color(c.r, c.g, c.b, alpha);
 
+        /// <summary>
+        /// Overall size of every game UI (1 = original size). All canvases are built by NewCanvas,
+        /// so changing this one value scales the HUD, inventory, pause menu and fader together.
+        /// </summary>
+        public const float UIScale = 1.35f;
+
         private static Font lightFont, regularFont;
 
         /// <summary>Thin font from the OS (Segoe UI Light on Windows), falls back to Unity's built-in font.</summary>
@@ -54,7 +60,7 @@ namespace FracturedFrequencies.Inventory.UI {
             canvas.sortingOrder = sortingOrder;
             var scaler = go.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.referenceResolution = new Vector2(1920f, 1080f) / UIScale; // smaller reference = bigger UI
             scaler.matchWidthOrHeight = 0.5f;
             return canvas;
         }
@@ -73,6 +79,32 @@ namespace FracturedFrequencies.Inventory.UI {
             image.color = color;
             image.raycastTarget = false;
             return image;
+        }
+
+        /// <summary>How bright the glow on the key icons is (0 = off, 2.5 = default, 4+ = very bright).</summary>
+        public const float IconGlowIntensity = 2.5f;
+
+        private static Material additiveMaterial;
+
+        /// <summary>Additive UI material: whatever is drawn with it brightens the screen behind it (fake bloom).</summary>
+        public static Material AdditiveMaterial {
+            get {
+                if (additiveMaterial == null) {
+                    Shader shader = Shader.Find("FracturedFrequencies/UIAdditive");
+                    if (shader != null) {
+                        additiveMaterial = new Material(shader) { name = "UI Additive", hideFlags = HideFlags.DontSave };
+                        additiveMaterial.SetFloat("_Intensity", IconGlowIntensity);
+                    }
+                }
+                return additiveMaterial;
+            }
+        }
+
+        /// <summary>Additive glow layer for a key icon (see ChladniIcon.GetBloom).</summary>
+        public static RawImage NewBloom(string name, Transform parent) {
+            RawImage bloom = NewRaw(name, parent, null, Color.white);
+            bloom.material = AdditiveMaterial;
+            return bloom;
         }
 
         public static RawImage NewRaw(string name, Transform parent, Texture texture, Color color) {

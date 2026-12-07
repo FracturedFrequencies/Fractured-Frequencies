@@ -25,7 +25,7 @@ namespace FracturedFrequencies.Inventory {
         private class Slot {
             public RectTransform root, body;
             public Image glow, fill, ring, dot;
-            public RawImage icon;
+            public RawImage icon, bloom;
             public Text number;
             public float pop;
         }
@@ -100,6 +100,9 @@ namespace FracturedFrequencies.Inventory {
                     Color tint = inventory.Keys[i].tint;
                     float glow = (selected ? 0.55f : 0.22f) * (0.75f + 0.25f * Breath(2.2f, i));
                     s.glow.color = A(tint, glow + 0.3f * s.pop);
+                    // Additive glow on the figure: bright on every key, brightest on the selected one
+                    float bright = (selected ? 1f : 0.55f) * (0.8f + 0.2f * Breath(2.2f, i)) + 0.5f * s.pop;
+                    s.bloom.color = A(Color.white, Mathf.Clamp01(bright));
                 }
             }
 
@@ -124,9 +127,12 @@ namespace FracturedFrequencies.Inventory {
                 bool has = i < inventory.Count;
                 bool selected = has && i == inventory.SelectedIndex;
 
-                s.icon.enabled = s.glow.enabled = s.fill.enabled = s.ring.enabled = has;
+                s.icon.enabled = s.bloom.enabled = s.glow.enabled = s.fill.enabled = s.ring.enabled = has;
                 s.dot.enabled = !has;
-                if (has) s.icon.texture = ChladniIcon.Get(inventory.Keys[i]);
+                if (has) {
+                    s.icon.texture = ChladniIcon.Get(inventory.Keys[i]);
+                    s.bloom.texture = ChladniIcon.GetBloom(inventory.Keys[i]);
+                }
                 s.ring.color = A(Warm, selected ? 0.9f : 0.35f);
                 s.number.color = A(Warm, selected ? 0.8f : 0.3f);
             }
@@ -294,6 +300,8 @@ namespace FracturedFrequencies.Inventory {
             Center(s.fill.rectTransform, Vector2.zero, Vector2.one * slotSize);
             s.icon = NewRaw("Icon", s.body, null, Color.white);
             Center(s.icon.rectTransform, Vector2.zero, Vector2.one * slotSize * 0.86f);
+            s.bloom = NewBloom("IconBloom", s.body);
+            Center(s.bloom.rectTransform, Vector2.zero, Vector2.one * slotSize * 0.86f);
             s.ring = NewImage("Ring", s.body, UIShapes.Ring, A(Warm, 0.35f));
             Center(s.ring.rectTransform, Vector2.zero, Vector2.one * slotSize);
             s.dot = NewImage("EmptyDot", s.body, UIShapes.Circle, A(Warm, 0.35f));

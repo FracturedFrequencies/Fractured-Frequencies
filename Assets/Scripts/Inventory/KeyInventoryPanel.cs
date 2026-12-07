@@ -43,7 +43,7 @@ namespace FracturedFrequencies.Inventory {
         private class Item {
             public RectTransform root, body, orb;
             public Image glow, fill, ring, dot, orbGlow, orbCore;
-            public RawImage icon;
+            public RawImage icon, bloom;
             public Text label;
             public Button button;
             public HoverFlag hover;
@@ -56,7 +56,7 @@ namespace FracturedFrequencies.Inventory {
         private readonly List<Item> items = new List<Item>();
         private readonly List<int> chosen = new List<int>();
 
-        private RawImage resultIcon;
+        private RawImage resultIcon, resultBloom;
         private Image resultGlow, resultRing, resultFill;
         private Text resultName, resultNotes, resultHint;
         private CanvasGroup combineGroup;
@@ -170,11 +170,14 @@ namespace FracturedFrequencies.Inventory {
             for (int i = 0; i < items.Count; i++) {
                 Item it = items[i];
                 bool has = i < inventory.Count;
-                it.icon.enabled = it.fill.enabled = it.ring.enabled = it.glow.enabled = has;
+                it.icon.enabled = it.bloom.enabled = it.fill.enabled = it.ring.enabled = it.glow.enabled = has;
                 it.dot.enabled = !has;
                 it.button.interactable = has;
                 it.label.text = has ? inventory.Keys[i].name : "";
-                if (has) it.icon.texture = ChladniIcon.Get(inventory.Keys[i]);
+                if (has) {
+                    it.icon.texture = ChladniIcon.Get(inventory.Keys[i]);
+                    it.bloom.texture = ChladniIcon.GetBloom(inventory.Keys[i]);
+                }
             }
         }
 
@@ -185,9 +188,10 @@ namespace FracturedFrequencies.Inventory {
             preview = parts.Count >= 2 ? KeyCombiner.Combine(parts) : null;
 
             ChladniPattern shown = preview ?? lastResult;
-            resultIcon.enabled = shown != null;
+            resultIcon.enabled = resultBloom.enabled = shown != null;
             if (shown != null) {
                 resultIcon.texture = ChladniIcon.Get(shown, 192);
+                resultBloom.texture = ChladniIcon.GetBloom(shown, 128);
                 resultName.text = Spaced(shown.name);
                 resultNotes.text = KeyCombiner.NotesText(shown);
             } else {
@@ -231,6 +235,7 @@ namespace FracturedFrequencies.Inventory {
                     Color tint = inventory.Keys[i].tint;
                     float glow = (isChosen ? 0.7f : hovered ? 0.45f : 0.25f) * (0.8f + 0.2f * Breath(2.2f, i));
                     it.glow.color = A(tint, glow);
+                    it.bloom.color = A(Color.white, (isChosen ? 1f : hovered ? 0.8f : 0.55f) * (0.85f + 0.15f * Breath(2.2f, i)));
                     it.ring.color = isChosen ? A(Candle, 0.95f) : A(Warm, hovered ? 0.8f : 0.4f);
                     it.label.color = A(Warm, isChosen || hovered ? 0.95f : 0.6f);
                 }
@@ -245,6 +250,7 @@ namespace FracturedFrequencies.Inventory {
             Color altar = shown != null ? shown.tint : Warm;
             float b = Breath(1.6f);
             resultGlow.color = A(altar, (shown != null ? 0.45f + 0.15f * b : 0.08f) + 0.6f * flash);
+            resultBloom.color = A(Color.white, Mathf.Clamp01(0.8f + 0.2f * b + flash));
             resultRing.color = A(shown != null ? altar : Warm, 0.5f + 0.3f * b * (shown != null ? 1f : 0.3f));
             float ringScale = 1f + 0.02f * b + 0.12f * flash;
             resultRing.rectTransform.localScale = new Vector3(ringScale, ringScale, 1f);
@@ -303,6 +309,8 @@ namespace FracturedFrequencies.Inventory {
             Center(resultFill.rectTransform, altar, new Vector2(200f, 200f));
             resultIcon = NewRaw("Icon", content, null, Color.white);
             Center(resultIcon.rectTransform, altar, new Vector2(176f, 176f));
+            resultBloom = NewBloom("IconBloom", content);
+            Center(resultBloom.rectTransform, altar, new Vector2(176f, 176f));
             resultRing = NewImage("Ring", content, UIShapes.Ring, A(Warm, 0.5f));
             Center(resultRing.rectTransform, altar, new Vector2(200f, 200f));
 
@@ -338,6 +346,8 @@ namespace FracturedFrequencies.Inventory {
             Center(it.fill.rectTransform, Vector2.zero, Vector2.one * itemSize);
             it.icon = NewRaw("Icon", it.body, null, Color.white);
             Center(it.icon.rectTransform, Vector2.zero, Vector2.one * itemSize * 0.86f);
+            it.bloom = NewBloom("IconBloom", it.body);
+            Center(it.bloom.rectTransform, Vector2.zero, Vector2.one * itemSize * 0.86f);
             it.ring = NewImage("Ring", it.body, UIShapes.Ring, A(Warm, 0.4f));
             Center(it.ring.rectTransform, Vector2.zero, Vector2.one * itemSize);
             it.dot = NewImage("EmptyDot", it.body, UIShapes.Circle, A(Warm, 0.3f));
