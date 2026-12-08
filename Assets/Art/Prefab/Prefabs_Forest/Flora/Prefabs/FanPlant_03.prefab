@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7068077673225965910}
+  - component: {fileID: 7209263028236686116}
   m_Layer: 0
   m_Name: FanPlant_03
   m_TagString: Untagged
@@ -32,6 +33,33 @@ Transform:
   - {fileID: 6227012682318068464}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &7209263028236686116
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1940759087658408891}
+  serializedVersion: 2
+  m_LocalReferencePoint: {x: 0, y: 0, z: 0}
+  m_Size: 1
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.6
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2923182769149163749}
+  - screenRelativeHeight: 0.3
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2923182769149163749}
+  - screenRelativeHeight: 0.04
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2923182769149163749}
+  m_Enabled: 1
 --- !u!1 &6932061081748725549
 GameObject:
   m_ObjectHideFlags: 0
@@ -60,7 +88,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: -0, z: 0}
-  m_LocalScale: {x: 0.599094065, y: 0.599094065, z: 0.599094065}
+  m_LocalScale: {x: 0.5990941, y: 0.5990941, z: 0.5990941}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7068077673225965910}

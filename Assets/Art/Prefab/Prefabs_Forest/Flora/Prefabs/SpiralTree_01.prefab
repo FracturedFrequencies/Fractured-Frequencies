@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2560256322108648824}
   - component: {fileID: 1683485343345202562}
+  - component: {fileID: 4094884878751943112}
   m_Layer: 0
   m_Name: SpiralTree_01
   m_TagString: Untagged
@@ -56,6 +57,33 @@ CapsuleCollider:
   m_Height: 2.797825
   m_Direction: 1
   m_Center: {x: -0.07864338, y: 0.8090874, z: -0.042680144}
+--- !u!205 &4094884878751943112
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 594287522286806316}
+  serializedVersion: 2
+  m_LocalReferencePoint: {x: 0, y: 0, z: 0}
+  m_Size: 1
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.6
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 4499899052313891284}
+  - screenRelativeHeight: 0.3
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 4499899052313891284}
+  - screenRelativeHeight: 0.04
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 4499899052313891284}
+  m_Enabled: 1
 --- !u!1 &1111315964034958147
 GameObject:
   m_ObjectHideFlags: 0

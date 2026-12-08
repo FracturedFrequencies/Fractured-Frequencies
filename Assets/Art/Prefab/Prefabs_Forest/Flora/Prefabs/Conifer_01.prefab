@@ -101,6 +101,7 @@ GameObject:
   m_Component:
   - component: {fileID: 751779812015081603}
   - component: {fileID: 3160297883244385350}
+  - component: {fileID: -5694308089695460321}
   m_Layer: 0
   m_Name: Conifer_01
   m_TagString: Untagged
@@ -147,3 +148,30 @@ CapsuleCollider:
   m_Height: 2.468936
   m_Direction: 1
   m_Center: {x: -0.032046795, y: 0.877532, z: 0}
+--- !u!205 &-5694308089695460321
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5421373065589631992}
+  serializedVersion: 2
+  m_LocalReferencePoint: {x: 0, y: 0, z: 0}
+  m_Size: 1
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.6
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 875170382786569551}
+  - screenRelativeHeight: 0.3
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 875170382786569551}
+  - screenRelativeHeight: 0.04
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 875170382786569551}
+  m_Enabled: 1

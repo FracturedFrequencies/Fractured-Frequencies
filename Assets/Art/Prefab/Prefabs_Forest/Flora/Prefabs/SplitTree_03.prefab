@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1854495260792378765}
   - component: {fileID: 5299330161862827621}
+  - component: {fileID: 5567521105284018285}
   m_Layer: 0
   m_Name: SplitTree_03
   m_TagString: Untagged
@@ -56,6 +57,33 @@ CapsuleCollider:
   m_Height: 3.455426
   m_Direction: 1
   m_Center: {x: -0.026405692, y: 1.472287, z: 0}
+--- !u!205 &5567521105284018285
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062793545286322216}
+  serializedVersion: 2
+  m_LocalReferencePoint: {x: 0, y: 0, z: 0}
+  m_Size: 1
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.6
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 8448248346795121711}
+  - screenRelativeHeight: 0.3
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 8448248346795121711}
+  - screenRelativeHeight: 0.04
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 8448248346795121711}
+  m_Enabled: 1
 --- !u!1 &9183415537888995608
 GameObject:
   m_ObjectHideFlags: 0
