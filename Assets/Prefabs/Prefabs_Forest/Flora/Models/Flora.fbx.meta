@@ -1,0 +1,28 @@
+fileFormatVersion: 2
+guid: 8433fabb87f57d3479827d6b68db5ba9
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    isReadable: 1
+  meshes:
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    fileIdsGeneration: 2
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    weldVertices: 1
+    preserveHierarchy: 1
+    useFileScale: 1
+  tangentSpace:
+    normalImportMode: 0
+  importAnimation: 0
