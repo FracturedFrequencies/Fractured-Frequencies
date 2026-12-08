@@ -370,12 +370,13 @@ MonoBehaviour:
   abilities:
   - {fileID: 11400000, guid: 7192b52923bb1684c83c82e87266931d, type: 2}
   - {fileID: 11400000, guid: 86b3d4f51a024d0f9f8c23e7a64b1d52, type: 2}
-  - {fileID: 11400000, guid: 7192b52923bb1684c83c82e87266931d, type: 2}
-  - {fileID: 11400000, guid: 7192b52923bb1684c83c82e87266931d, type: 2}
+  - {fileID: 11400000, guid: 1fb86ab6bc778894cacda76aa4ecba9f, type: 2}
+  - {fileID: 11400000, guid: b3d59d645da8c64429e529cc643c43cd, type: 2}
   patternHeight: 0.01
   patternIndicatorPrefab: {fileID: 923461182028793110, guid: 2d7aa4bc54819a04fa9ce8d3b81d54ff, type: 3}
   sparkParticlePrefab: {fileID: 59774504336810707, guid: 0a4c020378e052f4f91e7e898c1bd456, type: 3}
   actionTimer: 0.5
+  sliceCooldown: 0.25
   sliceDamage: 25
   sliceLength: 5
   sliceWidth: 2
@@ -391,6 +392,9 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 1cb422d25d4eff140b5b311d136c60a3, type: 3}
   - {fileID: 8300000, guid: 4e1f0f335dadc7240af57c703fb5c3aa, type: 3}
   soundSliceHit: {fileID: 8300000, guid: 2b9cb381ed227014498774869713b2e3, type: 3}
+  soundAbilityFirst: {fileID: 8300000, guid: e566efb545f440b69fe002dedc8d4a25, type: 3}
+  soundAbilitySecond: {fileID: 8300000, guid: c1105fb59442415f9633d27c252d58b5, type: 3}
+  soundAbilityThird: {fileID: 8300000, guid: 79ea5077956a4ded81eb7f742cae48f4, type: 3}
   drawDebugHitbox: 1
 --- !u!114 &365477576951578171
 MonoBehaviour:
@@ -409,6 +413,7 @@ MonoBehaviour:
   flashDuration: 0.05
   soundDamage: {fileID: 8300000, guid: 8f82c83938cf29b4ca7e9318527ce74d, type: 3}
   soundDeath: {fileID: 8300000, guid: a1a7a7f7a23f6f044a14cca3135485c4, type: 3}
+  deathParticlePrefab: {fileID: 0}
 --- !u!1001 &4686081015824041628
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -419,15 +424,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
       propertyPath: m_LocalPosition.x
@@ -443,7 +448,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
       propertyPath: m_LocalRotation.x
@@ -451,7 +456,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
       propertyPath: m_LocalRotation.z
@@ -463,7 +468,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 180
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -472,6 +477,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
       propertyPath: m_Name
       value: Hero
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fc3ec90cb66454d1291ed43d5d939812, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

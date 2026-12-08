@@ -6,8 +6,7 @@ using UnityEngine;
 /// Leg_L1..Leg_L4 / Leg_R1..Leg_R4 (1 = front pair), each with its origin at the hip.
 /// Gait: alternating tetrapod like real spiders (L1 R2 L3 R4 step together, then R1 L2 R3 L4),
 /// with a small front-to-back wave. Each leg lifts while it swings forward and pushes back on the ground.
-/// Attack: the body rears up, the two front legs rise and stab down. Visual only: damage stays in the
-/// team's enemy scripts. Attacks start by distance to the player, or call Attack() from code.
+/// Attack: the body rears up, the two front legs rise and stab down. Call Attack() to play it.
 [DefaultExecutionOrder(100)]
 public class SpiderWalk : MonoBehaviour
 {
@@ -25,9 +24,6 @@ public class SpiderWalk : MonoBehaviour
     [SerializeField] private float turnSpeed = 360f;      // degrees per second
 
     [Header("Attack (front legs)")]
-    [SerializeField] private bool autoAttack = true;      // attack when the player is close
-    [SerializeField] private float attackRange = 2.0f;    // metres
-    [SerializeField] private float attackCooldown = 1.2f; // seconds between attacks
     [SerializeField] private float attackDuration = 0.6f;
     [SerializeField] private float raiseAngle = 70f;      // how high the front legs rear up
     [SerializeField] private float stabAngle = 15f;       // how far they stab below rest
@@ -43,10 +39,10 @@ public class SpiderWalk : MonoBehaviour
     }
 
     private readonly List<Leg> legs = new List<Leg>();
-    private Transform root, player;
+    private Transform root;
     private Quaternion restLocal, facing, prevFacing;
     private Vector3 restLocalPos, lastPos;
-    private float phase, amount, amountVel, attackT = -1f, cooldown, findTimer;
+    private float phase, amount, amountVel, attackT = -1f;
 
     private void Start()
     {
@@ -83,7 +79,6 @@ public class SpiderWalk : MonoBehaviour
     {
         if (attackT >= 0f) return;
         attackT = 0f;
-        cooldown = attackCooldown;
     }
 
     private void LateUpdate()
@@ -97,32 +92,21 @@ public class SpiderWalk : MonoBehaviour
         lastPos = pos;
         float speed = flat.magnitude;
 
-        // find the player now and then (tag "Player")
-        if (!player && (findTimer -= dt) <= 0f)
-        {
-            findTimer = 1f;
-            GameObject p = GameObject.FindWithTag("Player");
-            if (p) player = p.transform;
-        }
-
-        // attack trigger
-        cooldown -= dt;
-        Vector3 toPlayer = player ? Vector3.ProjectOnPlane(player.position - pos, up) : Vector3.zero;
-        if (autoAttack && player && cooldown <= 0f && attackT < 0f && toPlayer.magnitude < attackRange)
-            Attack();
-
-        // facing: the player while attacking, otherwise the walking direction
-        Quaternion target = facing;
-        if (attackT >= 0f && toPlayer.sqrMagnitude > 0.01f) target = Quaternion.LookRotation(toPlayer, up);
-        else if (!faceMovement) target = root.rotation;
-        else if (speed > 0.1f) target = Quaternion.LookRotation(flat, up);
+        // Face the walking direction, or the actor's current orientation while idle/attacking.
+        Quaternion target = faceMovement && speed > 0.1f
+            ? Quaternion.LookRotation(flat, up)
+            : root.rotation;
         facing = Quaternion.RotateTowards(facing, target, turnSpeed * dt);
         speed += Quaternion.Angle(prevFacing, facing) / dt * Mathf.Deg2Rad * 0.25f;   // turning on the spot moves legs too
         prevFacing = facing;
 
         // walk cycle
         amount = Mathf.SmoothDamp(amount, Mathf.Clamp01(speed / fullSpeed), ref amountVel, blendTime);
-        phase = Mathf.Repeat(phase + speed / strideLength * dt, 1f);
+        Vector3 modelScale = transform.lossyScale;
+        float scaledStrideLength = strideLength * Mathf.Max(
+            Mathf.Abs(modelScale.x),
+            Mathf.Abs(modelScale.z));
+        phase = Mathf.Repeat(phase + speed / scaledStrideLength * dt, 1f);
 
         // attack curve: wind up (rear up) -> stab down -> recover
         float atkLift = 0f, atkSwing = 0f, pitch = 0f;

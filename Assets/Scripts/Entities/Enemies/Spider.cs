@@ -31,6 +31,7 @@ public class Spider : Entity
 
     private NavMeshAgent agent;
     private CharacterController characterController;
+    private SpiderWalk spiderWalk;
     private SphereCollider damageCollider;
     private Transform player;
     private Entity playerEntity;
@@ -50,6 +51,7 @@ public class Spider : Entity
         Attributes = new Attributes(100);
         agent = GetComponent<NavMeshAgent>();
         characterController = GetComponent<CharacterController>();
+        spiderWalk = GetComponentInChildren<SpiderWalk>();
         agent.updatePosition = false;
         agent.updateRotation = false;
         normalSpeed = agent.speed;
@@ -267,6 +269,11 @@ public class Spider : Entity
     private void BeginLunge()
     {
         state = State.Lunging;
+        if (spiderWalk != null)
+        {
+            spiderWalk.Attack();
+        }
+
         hasDamagedPlayer = false;
         damageCollider.enabled = true;
         agent.speed = lungeSpeed;
