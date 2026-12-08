@@ -577,7 +577,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.16666667
+  m_VoxelSize: 0.25
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: 6228dba8460861444ad48a9ad1c4fd77, type: 2}
   m_BuildHeightMesh: 0
@@ -591,6 +591,85 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1361130089
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1361130091}
+  - component: {fileID: 1361130090}
+  m_Layer: 0
+  m_Name: Swarm
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1361130090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1361130089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5c0ff4a01dda43c69919ee01ab3b4bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SwarmGroup
+  memberPrefab: {fileID: 919132149155446097, guid: a84f0c2148dc9461593e9a490684c09b, type: 3}
+  count: 80
+  memberHealth: 25
+  memberScale: 1.5
+  triggerRadius: 30
+  leaveRadius: 34
+  groundRadius: 7.5
+  groundHeight: 0.35
+  hopHeight: 0.6
+  hopTime: 0.45
+  hopDistance: 1.2
+  hopPause: {x: 0.2, y: 1.5}
+  patternRadius: 5.5
+  chladniN: 1
+  chladniM: 3
+  chladniA: 1
+  chladniB: -1
+  patternSpin: 0
+  formTime: 1
+  formHopPause: {x: 0.02, y: 0.15}
+  attackInterval: 3
+  flashTime: 2.5
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  flashRate: 12
+  fireSpread: 0.3
+  missileSpeed: 8
+  missileTurn: 240
+  launchUp: 0.8
+  missileLife: 4
+  missileSize: 0.15
+  trailTime: 0.25
+  missileColor: {r: 0.12922749, g: 0.2264151, b: 0.13404782, a: 1}
+  missileDamage: 1
+  knockback: 0.01
+  debugHits: 0
+--- !u!4 &1361130091
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1361130089}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -2.53, y: 0.2, z: 36.72}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9137,3 +9216,4 @@ SceneRoots:
   - {fileID: 576582716}
   - {fileID: 519564498}
   - {fileID: 898292926}
+  - {fileID: 1361130091}
